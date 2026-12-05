@@ -13,7 +13,7 @@ import { Connection, PublicKey } from "@solana/web3.js";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
-import { RPC_URL, ROOT, RULE_LABEL, RuleError, env, getVaultPda, loadKeypair, verifyRuleChange, type FundingRule } from "@cairn/lib";
+import { RPC_URL, ROOT, RULE_LABEL, RuleError, env, getVaultPda, loadKeeperKeypair, verifyRuleChange, type FundingRule } from "@cairn/lib";
 import { keeperConfigFromEnv, runTick, type TickEvent } from "./tickCore.js";
 
 const interval = Number(process.env.KEEPER_INTERVAL_MS ?? 60_000);
@@ -23,7 +23,7 @@ const ruleFile = path.join(ROOT, "keeper", "rule.json");
 const connection = new Connection(RPC_URL(), "confirmed");
 const multisigPda = new PublicKey(env("MULTISIG_PDA"));
 const vault = getVaultPda(multisigPda, 0);
-const keeper = loadKeypair(env("KEEPER_KEYPAIR"));
+const keeper = loadKeeperKeypair();
 const webhook = process.env.KEEPER_ALERT_WEBHOOK;
 
 interface RuleState { rule: FundingRule; setBy: string | null; setAt: string | null; issuedAt: string | null }

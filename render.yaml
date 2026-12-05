@@ -1,0 +1,30 @@
+# Render Blueprint for the Cairn keeper (free Web Service).
+# The free plan sleeps after 15 min without inbound requests: point a free
+# pinger (cron-job.org, UptimeRobot) at https://<service>.onrender.com/health
+# every 10 min to keep the 60 s tick loop running.
+# Files are wiped on restart: the saved rule resets to KEEPER_FUNDING_RULE.
+services:
+  - type: web
+    name: cairn-keeper
+    runtime: node
+    plan: free
+    buildCommand: npx --yes pnpm@11.13.1 install --frozen-lockfile --filter "@cairn/keeper..."
+    startCommand: cd keeper && ./node_modules/.bin/tsx src/loop.ts
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: RPC_URL
+        value: https://api.mainnet-beta.solana.com
+      - key: KEEPER_PUBKEY
+        value: 6zg9mCVcxeZ8pHWDDjENosjhvYNhrwNnDc46gtEN3BLK
+      - key: KEEPER_LIVE
+        value: "0"
+      - key: KEEPER_FUNDING_RULE
+        value: always
+      - key: MULTISIG_PDA
+        sync: false
+      - key: KEEPER_SECRET_KEY
+        sync: false
+      - key: KEEPER_ALERT_WEBHOOK
+        sync: false
