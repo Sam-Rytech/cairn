@@ -79,7 +79,7 @@ Status keys: ⏳ not started · 🔄 in progress · ✅ passed · ❌ failed (fa
 | Keeper (position authority) | 6zg9mCVcxeZ8pHWDDjENosjhvYNhrwNnDc46gtEN3BLK |
 | Demo app URL | https://cairn-gamma-ten.vercel.app |
 | Keeper health URL | https://cairn-keeper.onrender.com/health (Render free web service, simulate-only, watching the demo multisig until ours exists) |
-| GitHub | https://github.com/Sam-Rytech/cairn (private for now) |
+| GitHub | https://github.com/Sam-Rytech/cairn (public) |
 
 ## Decision log
 

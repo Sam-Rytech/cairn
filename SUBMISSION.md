@@ -12,7 +12,7 @@ Paste-ready text for the hackathon form. Fill every `[TODO]` before submitting, 
 Keep your team's runway steady: hedge a Squads SOL treasury on Phoenix without the SOL leaving the multisig.
 
 **Links**
-- GitHub: [TODO]
+- GitHub: https://github.com/Sam-Rytech/cairn
 - Live demo: https://cairn-gamma-ten.vercel.app
 - Demo video (≤ 3 min): [TODO]
 - Technical walkthrough (≤ 5 min): [TODO]
