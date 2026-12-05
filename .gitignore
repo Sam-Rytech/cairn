@@ -10,3 +10,7 @@ app/.env.local
 *.tsbuildinfo
 keeper/rule.json
 .claude/
+
+.vercel
+.env*
+!.env.example

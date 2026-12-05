@@ -13,7 +13,7 @@ Keep your team's runway steady: hedge a Squads SOL treasury on Phoenix without t
 
 **Links**
 - GitHub: [TODO]
-- Live demo: [TODO]
+- Live demo: https://cairn-gamma-ten.vercel.app
 - Demo video (≤ 3 min): [TODO]
 - Technical walkthrough (≤ 5 min): [TODO]
 

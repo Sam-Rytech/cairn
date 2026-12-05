@@ -1,0 +1,12 @@
+# Never upload secrets or local state to Vercel.
+keys/
+.env
+.env.*
+!.env.example
+.claude/
+keeper/events.jsonl
+keeper/rule.json
+*.log
+node_modules/
+.next/
+app/.next/
