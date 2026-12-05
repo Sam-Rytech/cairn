@@ -1,0 +1,12 @@
+node_modules/
+.env
+keys/
+*.log
+.next/
+dist/
+keeper/events.jsonl
+app/next-env.d.ts
+app/.env.local
+*.tsbuildinfo
+keeper/rule.json
+.claude/

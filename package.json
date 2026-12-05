@@ -1,0 +1,31 @@
+{
+  "name": "cairn",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.13.1",
+  "scripts": {
+    "keys:new": "pnpm --filter @cairn/scripts keys:new",
+    "multisig:create": "pnpm --filter @cairn/scripts multisig:create",
+    "vault:register": "pnpm --filter @cairn/scripts vault:register",
+    "vault:status": "pnpm --filter @cairn/scripts vault:status",
+    "probe:register": "pnpm --filter @cairn/scripts probe:register",
+    "probe:cost": "pnpm --filter @cairn/scripts probe:cost",
+    "verify:day0": "pnpm --filter @cairn/scripts verify:day0",
+    "probe:u1": "pnpm --filter @cairn/scripts probe:u1",
+    "probe:unwind": "pnpm --filter @cairn/scripts probe:unwind",
+    "probe:trader": "pnpm --filter @cairn/scripts probe:trader",
+    "check:day3": "pnpm --filter @cairn/scripts check:day3",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r typecheck",
+    "propose:protect": "pnpm --filter @cairn/scripts propose:protect",
+    "approve:execute": "pnpm --filter @cairn/scripts approve:execute",
+    "keeper:tick": "pnpm --filter @cairn/keeper tick",
+    "keeper:withdraw-attempt": "pnpm --filter @cairn/scripts keeper:withdraw-attempt",
+    "keeper:loop": "pnpm --filter @cairn/keeper loop"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "4.23.15",
+    "typescript": "6.0.2"
+  }
+}

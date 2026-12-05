@@ -1,0 +1,25 @@
+{
+  "name": "@cairn/lib",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./hedge": "./src/hedge.ts",
+    "./rules": "./src/ruleMessage.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ellipsis-labs/rise": "0.13.0",
+    "@solana/kit": "8.6.0",
+    "@solana/web3.js": "1.99.0",
+    "@sqds/multisig": "2.1.4",
+    "dotenv": "18.0.10"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}

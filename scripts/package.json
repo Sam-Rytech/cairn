@@ -1,0 +1,29 @@
+{
+  "name": "@cairn/scripts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "keys:new": "tsx keys-new.ts",
+    "multisig:create": "tsx 00-create-multisig.ts",
+    "vault:register": "tsx 01-register-vault.ts",
+    "vault:status": "tsx vault-status.ts",
+    "probe:register": "tsx probe-register.ts",
+    "probe:cost": "tsx cost-probe.ts",
+    "verify:day0": "tsx verify-day0.ts",
+    "probe:u1": "tsx probe-u1.ts",
+    "probe:unwind": "tsx probe-unwind.ts",
+    "probe:trader": "tsx probe-trader.ts",
+    "check:day3": "tsx check-day3.ts",
+    "typecheck": "tsc -p .",
+    "propose:protect": "tsx 02-propose-protect.ts",
+    "approve:execute": "tsx 03-approve-execute.ts",
+    "keeper:withdraw-attempt": "tsx 04-keeper-withdraw-attempt.ts"
+  },
+  "dependencies": {
+    "@cairn/lib": "workspace:*",
+    "@solana/kit": "8.6.0",
+    "@solana/web3.js": "1.99.0",
+    "@sqds/multisig": "2.1.4"
+  }
+}
