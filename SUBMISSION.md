@@ -68,7 +68,7 @@ Mainnet transactions:
 - Protect proposal created: https://solscan.io/tx/22i1hB8VZWJXg9dSoLMQsoec6ufw8STzUqRjaqRM2wEqUaqn3ENbH67JU9c59DqwdgdVhS7ZYTfxYi4jkFM4prvS
 - Protect proposal approved: https://solscan.io/tx/2jwtz8KcbgxX5GhvWCMXDkojSB8jQiEEvm44ssyobxrkgnAbCAGNnar7M1o7zuHXzhXoozN3LwcLqJex4AREypPW
 - Protect proposal executed (0.1 SOL deposited, keeper delegated): https://solscan.io/tx/61rUCawa6pH2hBQUSR57FuvfS6BBH9qNaUWFaCG6jqwu8tZau28ZHvE4u3mSb89SCjovrFrJyqrWYA9sVgsjidDy
-- Keeper opens the short: [TODO]
+- Keeper opens the short: https://solscan.io/tx/5MrLkN1AhA4JZbszFd7xNQQ3kMzBwfewdRisaLyyAYjDxZtnt3Ge34jdGC1o4BxjpZkXgd9bHWCLqddRMB2byGNi
 - Keeper withdraw attempt rejected: [TODO]
 
 ---

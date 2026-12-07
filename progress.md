@@ -66,6 +66,8 @@ Status keys: ⏳ not started · 🔄 in progress · ✅ passed · ❌ failed (fa
 - Protect #1 proposed / approved / executed: 22i1hB8V… / 2jwtz8Kc… / 61rUCawa… (links in SUBMISSION.md). Phoenix shows 0.1 SOL collateral, risk healthy, position authority = keeper
 - Keeper funded 0.006 SOL: https://solscan.io/tx/5PumQ9LSnzFAMz5hYtqCxgGu7RHCSyAHCRWbbgfqqoMFC1ZcbfNkvcBsfbPehNT1F8ha9yjZb2UsyJuptYdiquuT
 - Keeper tick simulated OK: grow short 0 → 0.1 SOL
+- **Incident 14:04–14:11 UTC:** keeper went live on Render and shorted 0.1 SOL four times (14:04, 14:05, 14:07, 14:09). Cause: snapshot gives `basePositionLots`, code read `basePositionUnits` (absent) → saw short 0 every tick. Stopped by KEEPER_LIVE=0. Fixed in 316a1e8 (read lots × 0.01; refuse to trade if size unreadable; quote collateral in 1e-6 USD lots). Bought back 0.30 SOL with `pnpm keeper:set-short --to 0.1 --yes`: https://solscan.io/tx/2KbQLEBVBXKEHnB9wtseL39HuPDmCZM8155GXPzxKuUjDEh5pCrgMVwrzfLAZQ3MbvaKP5PhEyjvXDi5Q1A8EBgz. Short back to 0.1 SOL (-10 lots), risk healthy. Total cost ≈ $0.036 (fees + spread). App and keeper both read 0.1 after redeploy. Keeper left at KEEPER_LIVE=0 for now
+- First keeper short (live, from Render): https://solscan.io/tx/5MrLkN1AhA4JZbszFd7xNQQ3kMzBwfewdRisaLyyAYjDxZtnt3Ge34jdGC1o4BxjpZkXgd9bHWCLqddRMB2byGNi
 - Script fixes: `pnpm fund --to vault|keeper --sol X [--yes]`; approve fee paid by member 1 (member 2 holds no SOL)
 
 ### Day 4
