@@ -222,7 +222,11 @@ export function ProtectSteps({ snap, onChanged }: { snap: Snapshot; onChanged: (
 
       {pending.length > 0 && (
         <div className="proposals">
-          <h3>Waiting for approval</h3>
+          <div className="proposals-head">
+            <h3>Waiting for approval</h3>
+            {ms && <CopyMemberLink multisig={ms} />}
+          </div>
+          <p className="small muted">Approvals in the Squads app count too. This list updates on its own.</p>
           <ul>
             {pending.map((p) => {
               const mine = !!publicKey && p.approvals.includes(publicKey.toBase58());
@@ -273,5 +277,20 @@ export function ProtectSteps({ snap, onChanged }: { snap: Snapshot; onChanged: (
       )}
       <p className="muted small">Withdrawals always need your multisig. The keeper key can place and cancel orders on the vault&apos;s Phoenix account and nothing else.</p>
     </section>
+  );
+}
+
+/** Other signers land on this treasury, not the example. */
+function CopyMemberLink({ multisig }: { multisig: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    const url = `${window.location.origin}/app?multisig=${encodeURIComponent(multisig)}`;
+    try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2000); }
+    catch { window.prompt("Copy this link for the other members:", url); }
+  };
+  return (
+    <button type="button" className="pill pill-outline pill-sm" onClick={() => void copy()} aria-live="polite">
+      {copied ? "Link copied" : "Copy link for members"}
+    </button>
   );
 }
