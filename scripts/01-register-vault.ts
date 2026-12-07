@@ -19,8 +19,7 @@ if (before.snapshot.subaccounts.length > 0) {
 }
 
 if (!process.argv.includes("--yes")) {
-  console.log("
-Dry run: nothing sent. Re-run with --yes to register on mainnet (~0.028 SOL).");
+  console.log("\nDry run: nothing sent. Re-run with --yes to register on mainnet (~0.028 SOL).");
   process.exit(0);
 }
 

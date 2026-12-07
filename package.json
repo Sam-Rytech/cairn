@@ -22,7 +22,8 @@
     "keeper:tick": "pnpm --filter @cairn/keeper tick",
     "keeper:withdraw-attempt": "pnpm --filter @cairn/scripts keeper:withdraw-attempt",
     "keeper:loop": "pnpm --filter @cairn/keeper loop",
-    "fund": "pnpm --filter @cairn/scripts fund"
+    "fund": "pnpm --filter @cairn/scripts fund",
+    "keeper:set-short": "pnpm --filter @cairn/scripts keeper:set-short"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

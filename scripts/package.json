@@ -8,6 +8,7 @@
     "multisig:create": "tsx 00-create-multisig.ts",
     "vault:register": "tsx 01-register-vault.ts",
     "fund": "tsx fund.ts",
+    "keeper:set-short": "tsx keeper-set-short.ts",
     "vault:status": "tsx vault-status.ts",
     "probe:register": "tsx probe-register.ts",
     "probe:cost": "tsx cost-probe.ts",
