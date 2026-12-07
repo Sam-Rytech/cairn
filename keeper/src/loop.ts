@@ -13,7 +13,7 @@ import { Connection, PublicKey } from "@solana/web3.js";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
-import { RPC_URL, ROOT, RULE_LABEL, RuleError, env, getVaultPda, loadKeeperKeypair, verifyRuleChange, type FundingRule } from "@cairn/lib";
+import { RPC_URL, ROOT, RULE_LABEL, RuleError, checkGuard, env, getVaultPda, loadKeeperKeypair, newGuard, recordOrder, verifyRuleChange, type FundingRule } from "@cairn/lib";
 import { keeperConfigFromEnv, runTick, type TickEvent } from "./tickCore.js";
 
 const interval = Number(process.env.KEEPER_INTERVAL_MS ?? 60_000);
@@ -39,10 +39,13 @@ let rule = loadRule();
 const recent: TickEvent[] = [];
 let lastOrderAt = 0;
 let running = false;
+// Order-confirmation guard: no new order until Phoenix shows the last one; halts on
+// an order that never shows up or more than 4 orders an hour (restart to clear).
+const guard = newGuard();
 
 // ---- alerts -------------------------------------------------------------
 const alertKind = (t: string) =>
-  t.startsWith("USDC debt") ? "debt" : t.startsWith("Stepping aside") ? "aside" : /nearing/.test(t) ? "nearing" : /LONG/.test(t) ? "long" : t;
+  t.startsWith("Trading halted") ? "halted" : t.startsWith("Waiting for Phoenix") ? "waiting" : t.startsWith("USDC debt") ? "debt" : t.startsWith("Stepping aside") ? "aside" : /nearing/.test(t) ? "nearing" : /LONG/.test(t) ? "long" : t;
 const lastSent = new Map<string, number>();
 const notify = async (ev: TickEvent) => {
   const alerts = ev.decision?.alerts ?? [];
@@ -70,7 +73,7 @@ const record = (ev: TickEvent) => {
   const a = ev.decision?.action;
   console.log(`${ev.at} ${ev.ok ? "ok " : "ERR"} rule=${rule.rule} mark=${ev.markPrice ?? "?"} protected=${ev.protectedSol ?? "?"} short=${ev.shortSol ?? "?"} ` +
     `${a ? (a.kind === "order" ? `${a.side} ${a.sizeSol}` : `hold(${a.reason})`) : ""}${ev.tx ? ` tx=${ev.tx}` : ""}${ev.simulated ? ` sim=${ev.simulated}` : ""}` +
-    `${ev.error ? ` error=${ev.error}` : ""}${ev.decision?.alerts.length ? ` alerts=${ev.decision.alerts.join(" | ")}` : ""}`);
+    `${ev.blocked ? ` blocked=${ev.blocked}` : ""}${ev.error ? ` error=${ev.error}` : ""}${ev.decision?.alerts.length ? ` alerts=${ev.decision.alerts.join(" | ")}` : ""}`);
   void notify(ev);
 };
 
@@ -81,7 +84,11 @@ const tick = async () => {
     // After a live order, wait one full interval so Phoenix state reflects the fill
     // before deciding again (avoids double orders).
     const cooling = live && Date.now() - lastOrderAt < interval;
-    const ev = await runTick({ connection, vault, keeper, live: live && !cooling, cfg: { ...keeperConfigFromEnv(), fundingRule: rule.rule } });
+    const ev = await runTick({
+      connection, vault, keeper, live: live && !cooling, cfg: { ...keeperConfigFromEnv(), fundingRule: rule.rule },
+      guard: (shortNow) => checkGuard(guard, shortNow, Date.now()),
+      onOrderSent: (before, expected, tx) => recordOrder(guard, before, expected, tx, Date.now()),
+    });
     if (ev.tx) lastOrderAt = Date.now();
     record(ev);
   } finally {
@@ -132,7 +139,8 @@ http.createServer((req, res) => {
   if (req.url?.startsWith("/events")) return send(res, 200, recent.slice(-100));
   const last = recent.at(-1);
   send(res, 200, {
-    ok: !!last?.ok && Date.now() - Date.parse(last.at) < interval * 3,
+    ok: !!last?.ok && !guard.halted && Date.now() - Date.parse(last.at) < interval * 3,
+    halted: guard.halted,
     live, vault: vault.toBase58(), multisig: multisigPda.toBase58(), keeper: keeper.publicKey.toBase58(),
     rule: rule.rule, ruleSetBy: rule.setBy, ruleSetAt: rule.setAt, alertsWebhook: !!webhook,
     last,

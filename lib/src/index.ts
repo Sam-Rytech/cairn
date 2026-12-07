@@ -15,3 +15,4 @@ export * from "./protectFlow";
 export * from "./ruleMessage";
 export * from "./rules";
 export * from "./errors";
+export * from "./keeperGuard";

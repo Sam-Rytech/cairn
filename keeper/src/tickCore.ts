@@ -3,7 +3,7 @@
 import { Connection, Keypair, PublicKey, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
 import {
   DEFAULT_KEEPER_CONFIG, buildKeeperMarketOrderIx, decide, explainKeeperError, formatSol, getSolMarket, readHedgeState, readTraderAccount,
-  usdcDebtRatio, type FundingRule, type KeeperConfig, type KeeperDecision,
+  usdcDebtRatio, type FundingRule, type GuardVerdict, type KeeperConfig, type KeeperDecision,
 } from "@cairn/lib";
 
 export interface TickEvent {
@@ -20,6 +20,8 @@ export interface TickEvent {
   decision?: KeeperDecision;
   tx?: string;
   simulated?: "ok" | string;
+  /** Why an order the rules wanted was not sent (order-confirmation guard). */
+  blocked?: string;
   error?: string;
   errorDetail?: string; // raw message when `error` was reworded
 }
@@ -31,7 +33,13 @@ export const keeperConfigFromEnv = (): KeeperConfig => ({
   hedgeRatio: Number(process.env.KEEPER_HEDGE_RATIO ?? DEFAULT_KEEPER_CONFIG.hedgeRatio),
 });
 
-export const runTick = async (p: { connection: Connection; vault: PublicKey; keeper: Keypair; live: boolean; cfg?: KeeperConfig }): Promise<TickEvent> => {
+export const runTick = async (p: {
+  connection: Connection; vault: PublicKey; keeper: Keypair; live: boolean; cfg?: KeeperConfig;
+  /** Order-confirmation guard: may this tick send a live order, given the short Phoenix reports now? */
+  guard?: (shortSolNow: number) => GuardVerdict;
+  /** Called after a live order is confirmed on-chain. */
+  onOrderSent?: (beforeShortSol: number, expectedShortSol: number, tx: string) => void;
+}): Promise<TickEvent> => {
   const ev: TickEvent = { at: new Date().toISOString(), ok: false, live: p.live };
   try {
     const [state, market, trader] = await Promise.all([readHedgeState(p.vault), getSolMarket(), readTraderAccount(p.connection, p.vault)]);
@@ -48,12 +56,17 @@ export const runTick = async (p: { connection: Connection; vault: PublicKey; kee
     }, p.cfg ?? keeperConfigFromEnv());
 
     const a = ev.decision.action;
-    if (a.kind === "order") {
+    const verdict = p.live ? p.guard?.(state.shortSol) : undefined;
+    if (verdict?.note) { ev.blocked = verdict.note; ev.decision.alerts.push(verdict.note); }
+    if (a.kind === "order" && verdict && !verdict.allowOrder) {
+      // The rules want an order but the guard says no: send nothing this tick.
+    } else if (a.kind === "order") {
       const ix = await buildKeeperMarketOrderIx({ vault: p.vault, keeper: p.keeper.publicKey, side: a.side, baseUnits: formatSol(a.sizeSol) });
       const tx = new Transaction().add(ix);
       tx.feePayer = p.keeper.publicKey;
       if (p.live) {
         ev.tx = await sendAndConfirmTransaction(p.connection, tx, [p.keeper], { commitment: "confirmed" });
+        p.onOrderSent?.(state.shortSol, state.shortSol + (a.side === "short" ? a.sizeSol : -a.sizeSol), ev.tx);
       } else {
         tx.recentBlockhash = (await p.connection.getLatestBlockhash()).blockhash;
         tx.sign(p.keeper);
