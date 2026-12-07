@@ -63,8 +63,8 @@ No prior codebase was reused.
 Everything is built and checked against mainnet without moving funds: the vault-PDA registration simulates successfully, and every proposal fits in one transaction. The full protect → short → stop → withdraw cycle with real SOL is [TODO: "shown in the demo video with transaction links below" / "not yet run"]. Revoking the keeper by delegating back to the vault matches how undelegated Phoenix traders look on-chain, but [TODO: "was confirmed in tx …" / "is not yet confirmed"]. Not audited.
 
 Mainnet transactions:
-- Multisig created: [TODO]
-- Vault registered on Phoenix: [TODO]
+- Multisig created: https://solscan.io/tx/5H291cPk8PmLbj7ynVHSHhy39g8WVyZ7WWDac9PD58uK4EWGWPxkg9VfJhDuQFfGzgq1UndWdYhXnLTTnJKsoBFc
+- Vault registered on Phoenix: https://solscan.io/tx/41o1rxmFe9TwLhTxiWanTS1xMd7srHiR4T1hZK1XCPgM4YkYxjMG5mtbRsJpbEESPF4JTjzxhrKX4Dxktj1LxJkZ
 - Protect proposal executed: [TODO]
 - Keeper opens the short: [TODO]
 - Keeper withdraw attempt rejected: [TODO]

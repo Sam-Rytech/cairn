@@ -8,7 +8,7 @@ Deadline: 8 Dec 2026, 10:00 PM Lagos (internal target 6:00 PM)
 
 | Gate | Deadline (Lagos) | Status | Evidence |
 |---|---|---|---|
-| G0 — vault registered as Phoenix trader | Fri 4 Dec, 11:59 PM | 🔄 Verified by simulation; blocked on ~0.035 SOL | `pnpm verify:day0`: 13/13 checks pass (4 Dec) |
+| G0 — vault registered as Phoenix trader | Fri 4 Dec, 11:59 PM | ✅ Done 7 Dec (multisig + registration on mainnet, ~0.0296 SOL) | `pnpm verify:day0`: 13/13 checks pass (4 Dec) |
 | G1 — proposal executed + keeper short open | Sat 5 Dec, 2:00 PM | ⏳ | |
 | G1b — keeper rebalances | Sat 5 Dec, 10:00 PM | ⏳ | |
 | G2 — public app works for a stranger | Sun 6 Dec, 11:00 PM | ⏳ | |
@@ -71,9 +71,9 @@ Status keys: ⏳ not started · 🔄 in progress · ✅ passed · ❌ failed (fa
 
 | Item | Value |
 |---|---|
-| Squads multisig | |
-| Vault PDA (index 0) | |
-| Phoenix trader account | |
+| Squads multisig | 9AgaeVEBBcrNo3RCtpRHbFaYVGFWmRRCkfPNjMRmZJvf (2-of-2, created 7 Dec, tx 5H291cPk8PmLbj7ynVHSHhy39g8WVyZ7WWDac9PD58uK4EWGWPxkg9VfJhDuQFfGzgq1UndWdYhXnLTTnJKsoBFc) |
+| Vault PDA (index 0) | 8cJyQGMDkpjBDbgFb2mv2DymFyDsSidQajzcWMtgBYXy |
+| Phoenix trader account | Bz8qiXqKduAokDDsWeFJAcFFAzsbunNYL3KR5bJtSAuz (registered 7 Dec, tx 41o1rxmFe9TwLhTxiWanTS1xMd7srHiR4T1hZK1XCPgM4YkYxjMG5mtbRsJpbEESPF4JTjzxhrKX4Dxktj1LxJkZ) |
 | Member 1 (creator / fee payer, local) | 2g8wTDF5jdc3ETBxNptig9H3W3Q6wxH28CJtuSJXrqjT |
 | Member 2 (local) | 9JJbNYLJTY616mi55tZ3GGJW2WYPFW6Sr3WWNut6KJQE |
 | Keeper (position authority) | 6zg9mCVcxeZ8pHWDDjENosjhvYNhrwNnDc46gtEN3BLK |

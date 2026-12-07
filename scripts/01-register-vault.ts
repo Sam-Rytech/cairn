@@ -1,5 +1,6 @@
 // Day 0 · 0.5 — GATE G0: register the Squads vault PDA as a Phoenix trader.
 // The first member key pays the fee; the vault (off-curve PDA) should not need to sign.
+// Usage: pnpm vault:register [--yes]   (dry run without --yes)
 import { Connection, LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
 import { RPC_URL, env, getTraderState, getVaultPda, list, loadKeypair, registerTrader } from "@cairn/lib";
 
@@ -14,6 +15,12 @@ console.log(`Fee payer                ${feePayer.publicKey.toBase58()}  ${(await
 const before = await getTraderState(vault);
 if (before.snapshot.subaccounts.length > 0) {
   console.log("Vault is already a Phoenix trader. G0 ✅");
+  process.exit(0);
+}
+
+if (!process.argv.includes("--yes")) {
+  console.log("
+Dry run: nothing sent. Re-run with --yes to register on mainnet (~0.028 SOL).");
   process.exit(0);
 }
 
