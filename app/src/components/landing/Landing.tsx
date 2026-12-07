@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { fitText, scrollToTarget, startScroll, watchReveals } from "@/lib/scroll";
-import { CairnMark } from "../CairnMark";
+import { fitText, startScroll, watchReveals } from "@/lib/scroll";
 import { Crash } from "./Crash";
+import { GlassHero } from "./GlassHero";
 import { content } from "./content";
 import "./landing.css";
 
@@ -37,44 +37,11 @@ export function Landing() {
     const v = ms.trim();
     router.push(v ? `/app?multisig=${encodeURIComponent(v)}` : "/app");
   };
-  const jump = (sel: string) => (e: React.MouseEvent) => { e.preventDefault(); scrollToTarget(sel); };
 
-  const h = content.hero;
   const price = market?.markPrice ?? FALLBACK_PRICE;
-  const apr = market?.aprToShorts;
   return (
     <div ref={root} className="landing">
-      <header className="hero">
-        <nav className="nav" aria-label="Main">
-          <Link href="/" className="brand"><CairnMark className="brand-mark" />Cairn</Link>
-          <div className="nav-links">
-            <a href="#how" onClick={jump("#how")}>{content.nav.how}</a>
-            <a href="#safety" onClick={jump("#safety")}>{content.nav.safety}</a>
-          </div>
-          <Link href="/app" className="pill pill-light pill-sm">{content.nav.open}</Link>
-        </nav>
-
-        <div className="hero-body">
-          <div className="hero-copy">
-            <p className="eyebrow eyebrow-light hero-in" style={{ "--i": 0 } as React.CSSProperties}>{h.eyebrow}</p>
-            <h1 className="hero-title hero-in" style={{ "--i": 1 } as React.CSSProperties}>
-              {h.titleStart} <em>{h.titleSerif}</em>
-            </h1>
-            <p className="hero-sub hero-in" style={{ "--i": 2 } as React.CSSProperties}>{h.sub}</p>
-            <div className="hero-actions hero-in" style={{ "--i": 3 } as React.CSSProperties}>
-              <Link href="/app" className="pill pill-light">{h.primary}</Link>
-              <a href="#crash" className="pill pill-ghost" onClick={jump("#crash")}>{h.secondary} <span aria-hidden>↓</span></a>
-            </div>
-          </div>
-          <CairnMark className="hero-mark" />
-        </div>
-
-        <dl className="hero-readouts" aria-label="Live from Phoenix">
-          <div><dt>SOL-PERP</dt><dd>{market ? `$${market.markPrice.toFixed(2)}` : "—"}</dd></div>
-          <div><dt>Funding to shorts</dt><dd>{apr == null ? "—" : `${apr >= 0 ? "+" : "−"}${Math.abs(apr * 100).toFixed(1)}% a year`}</dd></div>
-          <div><dt>Runs on</dt><dd>Squads v4 · Phoenix</dd></div>
-        </dl>
-      </header>
+      <GlassHero />
 
       <main>
         <Crash price={price} />

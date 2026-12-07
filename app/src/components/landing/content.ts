@@ -2,14 +2,14 @@
 export const EXAMPLE = { sol: 10_000, spendPerMonth: 40_000 } as const;
 
 export const content = {
-  nav: { how: "How it works", safety: "What the keeper can do", open: "Open a treasury" },
+  nav: { how: "How it works", safety: "What the keeper can do", safetyShort: "Safety", open: "Open a treasury" },
   hero: {
-    eyebrow: "For Squads treasuries that hold SOL",
-    titleStart: "Your runway,",
-    titleSerif: "held.",
-    sub: "Cairn shorts SOL on Phoenix against the SOL your multisig holds, so a crash doesn't cut the months you can pay your team. Your multisig still signs every withdrawal.",
+    // Drawn into WebGL so the glass can refract it; the page also has these words as a hidden <h1>.
+    lines: ["Your", "runway,", "held."],
+    taglineA: "Let SOL fall.",
+    taglineB: "Keep paying",
+    taglineStrong: "your team.",
     primary: "Open a treasury",
-    secondary: "Watch a crash",
   },
   crash: {
     eyebrow: "Illustration · SOL falls 50% over nine weeks",
