@@ -18,6 +18,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [price, setPrice] = useState<number | null>(null);
   const [priceTouched, setPriceTouched] = useState(false);
+  const [share, setShare] = useState(1);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("multisig");
@@ -100,7 +101,7 @@ export default function Home() {
               </label>
             </div>
 
-            <RunwayTrail vm={vm} price={price} onPrice={onPrice} />
+            <RunwayTrail vm={vm} price={price} onPrice={onPrice} share={share} onShare={setShare} />
 
             <div className="split">
               <WhatIfChart history={snap.history} sol={vm.totalSol > 0 ? vm.totalSol : 1} />

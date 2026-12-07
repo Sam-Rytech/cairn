@@ -66,7 +66,28 @@ export const toViewModel = (s: Snapshot, burn: number): ViewModel => {
   };
 };
 
-export const runwayAt = (vm: ViewModel, price: number) => runway(vm.treasury, price);
+export const runwayAt = (vm: ViewModel, price: number, share?: number) => runway(share == null ? vm.treasury : withShare(vm, share), price);
+
+/** Whether the "how much to protect" control applies (nothing real is protected yet). */
+export const canChooseShare = (vm: ViewModel) => vm.mode !== "protected";
+
+/**
+ * The same treasury with only `share` (0..1) of its SOL protected; the rest
+ * stays plain SOL in the vault. Only for example / unprotected views, where
+ * the protected position is hypothetical anyway.
+ */
+export const withShare = (vm: ViewModel, share: number): Treasury => {
+  if (!canChooseShare(vm)) return vm.treasury;
+  const f = Math.min(1, Math.max(0, share));
+  const sol = vm.totalSol * f;
+  const p = vm.treasury.position;
+  const scale = p.collateralSol > 0 ? sol / p.collateralSol : 0;
+  return {
+    ...vm.treasury,
+    vaultSol: vm.totalSol - sol,
+    position: { ...p, collateralSol: sol, shortSol: sol, fundingUsd: p.fundingUsd == null ? undefined : p.fundingUsd * scale },
+  };
+};
 
 /** "What if protected" series over the history window, funding included. */
 export const whatIf = (h: PricePoint[], sol: number) => {
