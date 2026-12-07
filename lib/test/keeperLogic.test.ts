@@ -70,3 +70,14 @@ describe("keeper decide()", () => {
     }
   });
 });
+
+import { positionBaseSol } from "../src/state";
+describe("Phoenix position size", () => {
+  it("reads basePositionLots (0.01 SOL lots): -10 lots is a 0.1 SOL short", () => {
+    expect(positionBaseSol({ symbol: "SOL", basePositionLots: "-10" })).toBeCloseTo(-0.1, 9);
+  });
+  it("is zero with no position", () => { expect(positionBaseSol(undefined)).toBe(0); });
+  it("refuses to guess when the size is missing", () => {
+    expect(() => positionBaseSol({ symbol: "SOL", entryPriceUsd: "61.07" })).toThrow(/not trading/);
+  });
+});
