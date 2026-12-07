@@ -13,7 +13,8 @@ const multisigPda = new PublicKey(env("MULTISIG_PDA"));
 const [m1, m2] = list("MEMBER_KEYPAIRS").map(loadKeypair);
 if (!m1 || !m2) throw new Error("need two local member keys");
 
-await simulateOrSend(c, [m2], [buildApproveIx(multisigPda, index, m2.publicKey)], send, `approve #${index} by member 2`);
+// Member 1 pays the fee (member 2 holds no SOL); member 2 signs as the approver.
+await simulateOrSend(c, [m1, m2], [buildApproveIx(multisigPda, index, m2.publicKey)], send, `approve #${index} by member 2`);
 if (!send) { console.log("Execute can only be simulated after the approval lands. Re-run with --yes."); process.exit(0); }
 const { instruction, lookupTableAccounts } = await buildExecuteIx(c, multisigPda, index, m1.publicKey);
 if (lookupTableAccounts.length) throw new Error("vault tx uses lookup tables; switch to a v0 transaction");

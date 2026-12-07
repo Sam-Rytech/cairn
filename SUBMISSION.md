@@ -65,7 +65,9 @@ Everything is built and checked against mainnet without moving funds: the vault-
 Mainnet transactions:
 - Multisig created: https://solscan.io/tx/5H291cPk8PmLbj7ynVHSHhy39g8WVyZ7WWDac9PD58uK4EWGWPxkg9VfJhDuQFfGzgq1UndWdYhXnLTTnJKsoBFc
 - Vault registered on Phoenix: https://solscan.io/tx/41o1rxmFe9TwLhTxiWanTS1xMd7srHiR4T1hZK1XCPgM4YkYxjMG5mtbRsJpbEESPF4JTjzxhrKX4Dxktj1LxJkZ
-- Protect proposal executed: [TODO]
+- Protect proposal created: https://solscan.io/tx/22i1hB8VZWJXg9dSoLMQsoec6ufw8STzUqRjaqRM2wEqUaqn3ENbH67JU9c59DqwdgdVhS7ZYTfxYi4jkFM4prvS
+- Protect proposal approved: https://solscan.io/tx/2jwtz8KcbgxX5GhvWCMXDkojSB8jQiEEvm44ssyobxrkgnAbCAGNnar7M1o7zuHXzhXoozN3LwcLqJex4AREypPW
+- Protect proposal executed (0.1 SOL deposited, keeper delegated): https://solscan.io/tx/61rUCawa6pH2hBQUSR57FuvfS6BBH9qNaUWFaCG6jqwu8tZau28ZHvE4u3mSb89SCjovrFrJyqrWYA9sVgsjidDy
 - Keeper opens the short: [TODO]
 - Keeper withdraw attempt rejected: [TODO]
 

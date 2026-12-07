@@ -7,6 +7,7 @@
     "keys:new": "tsx keys-new.ts",
     "multisig:create": "tsx 00-create-multisig.ts",
     "vault:register": "tsx 01-register-vault.ts",
+    "fund": "tsx fund.ts",
     "vault:status": "tsx vault-status.ts",
     "probe:register": "tsx probe-register.ts",
     "probe:cost": "tsx cost-probe.ts",

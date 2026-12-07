@@ -61,6 +61,13 @@ Status keys: ⏳ not started · 🔄 in progress · ✅ passed · ❌ failed (fa
 - [x] 3.5 README — problem, how it works, what was built, proven vs not yet, disclosures, run instructions
 - [ ] 3.6 Videos
 
+### Mainnet run (7 Dec)
+- Vault funded 0.11 SOL: https://solscan.io/tx/4cVLGcAPSMLqXpmjfi2LBcSDDWoP9v2zYr7EUoPcGeeqVEZzg8nj5bWY3R8yETXCgEWe4Xsc3hHdZVv7knBdP9Ai
+- Protect #1 proposed / approved / executed: 22i1hB8V… / 2jwtz8Kc… / 61rUCawa… (links in SUBMISSION.md). Phoenix shows 0.1 SOL collateral, risk healthy, position authority = keeper
+- Keeper funded 0.006 SOL: https://solscan.io/tx/5PumQ9LSnzFAMz5hYtqCxgGu7RHCSyAHCRWbbgfqqoMFC1ZcbfNkvcBsfbPehNT1F8ha9yjZb2UsyJuptYdiquuT
+- Keeper tick simulated OK: grow short 0 → 0.1 SOL
+- Script fixes: `pnpm fund --to vault|keeper --sol X [--yes]`; approve fee paid by member 1 (member 2 holds no SOL)
+
 ### Day 4
 - [~] Bug fixes from video — no video yet. Pre-submit sweep done 5 Dec: `next build` passes, lockfile frozen-install OK, no secrets outside `keys/`. Fixed: in production the app no longer reads `keys/keeper.json` (the dynamic path made the bundler trace the whole repo, risking shipping the keeper secret); production needs `KEEPER_PUBKEY`
 - [~] Submission form — draft in `SUBMISSION.md` with TODOs for links, tx signatures and the honest-status lines
