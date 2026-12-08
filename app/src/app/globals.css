@@ -51,7 +51,7 @@ a { color: inherit; }
 /* Shared pieces */
 .eyebrow { font-family: var(--font-mono), monospace; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--indigo-600); font-weight: 500; }
 .eyebrow-light { color: var(--indigo-200); }
-.section-title { font-size: clamp(2rem, 1.2rem + 3.4vw, 4rem); line-height: 1; letter-spacing: -0.035em; font-weight: 600; max-width: 18ch; }
+.section-title { font-family: var(--font-serif), serif; font-size: clamp(2rem, 1.2rem + 3.4vw, 4rem); line-height: 1; letter-spacing: -0.04em; font-weight: 400; max-width: 18ch; }
 .card { background: var(--paper); border-radius: var(--radius-card); padding: clamp(20px, 3vw, 36px); box-shadow: inset 0 0 0 1px var(--stone-line); min-width: 0; }
 .pill {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 24px; border-radius: 999px;
@@ -97,7 +97,7 @@ a { color: inherit; }
 }
 .summary .eyebrow { color: var(--indigo-200); }
 .summary-runway { margin-top: 10px; font-size: 1.125rem; color: var(--indigo-100); }
-.summary-runway span { display: block; font-size: clamp(3.5rem, 2rem + 6vw, 6.5rem); line-height: 0.9; letter-spacing: -0.045em; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
+.summary-runway span { display: block; font-size: clamp(3.5rem, 2rem + 6vw, 6.5rem); line-height: 0.9; letter-spacing: -0.045em; font-family: var(--font-serif), serif; font-weight: 400; color: #fff; font-variant-numeric: tabular-nums; }
 .summary-note { margin-top: 14px; color: var(--indigo-100); max-width: 52ch; font-size: 0.9375rem; }
 .summary-stats { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: rgba(255, 255, 255, 0.18); border-radius: 18px; overflow: hidden; }
 .summary-stats > div { background: var(--indigo-600); padding: 14px 16px; min-width: 0; }
@@ -110,7 +110,7 @@ a { color: inherit; }
 
 /* The trail */
 .trail { padding: 0; }
-.trail-title { font-size: clamp(1.75rem, 1.1rem + 2.6vw, 3rem); line-height: 1.05; letter-spacing: -0.035em; font-weight: 600; max-width: 20ch; }
+.trail-title { font-family: var(--font-serif), serif; font-size: clamp(1.75rem, 1.1rem + 2.6vw, 3rem); line-height: 1.05; letter-spacing: -0.04em; font-weight: 400; max-width: 20ch; }
 .trail-sub { margin-top: 14px; font-size: 1.125rem; color: var(--ink-soft); max-width: 60ch; }
 
 .ruler { position: relative; margin: 72px 0 0; padding-bottom: 36px; overflow: visible; }
@@ -204,7 +204,7 @@ a { color: inherit; }
 .table-view th:first-child, .table-view td:first-child { text-align: left; }
 .table-view th { font-weight: 600; color: var(--ink-soft); }
 
-.panel h2, .steps h2 { font-size: 1.375rem; font-weight: 600; letter-spacing: -0.025em; margin-bottom: 16px; }
+.panel h2, .steps h2 { font-family: var(--font-serif), serif; font-size: 1.625rem; font-weight: 400; letter-spacing: -0.03em; margin-bottom: 16px; }
 .panel dl { margin: 0; display: grid; gap: 10px; }
 .panel > p { margin-bottom: 12px; }
 .panel .row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }

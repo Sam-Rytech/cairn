@@ -10,7 +10,7 @@ import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometr
 const MODEL_URL = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260929_212926_92423081-b0e4-4f5a-b650-14af6c05c058.glb";
 const FOV = 30;
 const CAM_Z = 10;
-export const GROUND = "#05071a";      // ink, tinted indigo
+export const GROUND = "#10175f";      // indigo-900: the page's one dark, shared with the chart panel and footer
 const HANDOFF = "#f4f7ff";            // the crash section's ground (indigo-50)
 
 const glassVert = /* glsl */ `
@@ -160,7 +160,7 @@ export type GlassScene = {
   destroy: () => void;
 };
 
-export function createGlassScene(canvas: HTMLCanvasElement, opts: { lines: string[]; fontFamily: string; reducedMotion: boolean; onModel: () => void }): GlassScene {
+export function createGlassScene(canvas: HTMLCanvasElement, opts: { lines: string[]; fontFamily: string; fontWeight: number; reducedMotion: boolean; onModel: () => void }): GlassScene {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   // Clear colours are written to the screen as-is, so lerp and store them as sRGB values.
@@ -242,16 +242,18 @@ export function createGlassScene(canvas: HTMLCanvasElement, opts: { lines: strin
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = GROUND;
     ctx.fillRect(0, 0, W, H);
-    let fs = Math.min(H * 0.21, W * (mobile ? 0.21 : 0.118));
-    const font = (s: number) => `800 ${s}px ${opts.fontFamily}`;
+    let fs = Math.min(H * (mobile ? 0.16 : 0.19), W * (mobile ? 0.21 : 0.118));
+    const font = (s: number) => `${opts.fontWeight} ${s}px ${opts.fontFamily}`;
     ctx.font = font(fs);
     const widest = Math.max(...opts.lines.map((l) => ctx.measureText(l).width));
-    const maxW = W * (mobile ? 0.9 : 0.5);
+    const pad = Math.min(120, Math.max(20, W * 0.0695)); // same as the CSS --pad-x
+    const maxW = mobile ? W - pad * 2 : W * 0.5;
     if (widest > maxW) { fs *= maxW / widest; ctx.font = font(fs); }
     ctx.fillStyle = "#e9e9e9";
-    ctx.textAlign = "center";
+    ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
-    const cx = W * (mobile ? 0.5 : 0.505), cy = H * (mobile ? 0.45 : 0.468);
+    // Headline on the left; the cube sits to its right and overlaps its tail, so the glass has words to bend.
+    const cx = pad - fs * 0.04, cy = H * (mobile ? 0.31 : 0.43);
     const gap = fs * 1.07, cap = fs * 0.7;
     opts.lines.forEach((l, i) => ctx.fillText(l, cx, cy + cap / 2 + (i - (opts.lines.length - 1) / 2) * gap));
     textTex.needsUpdate = true;
@@ -295,10 +297,10 @@ export function createGlassScene(canvas: HTMLCanvasElement, opts: { lines: strin
     if (fontsReady) drawHeadline();
     const visH = 2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * CAM_Z;
     const visW = visH * camera.aspect;
-    sx = mobile ? 0.5 : 0.517;
-    sy = mobile ? 0.45 : 0.488;
+    sx = mobile ? 0.62 : 0.62;
+    sy = mobile ? 0.5 : 0.44;
     pivot.position.set((sx - 0.5) * visW, (0.5 - sy) * visH, 0);
-    const px = Math.min(H * 0.44, W * (mobile ? 0.45 : 0.29));
+    const px = Math.min(H * (mobile ? 0.3 : 0.48), W * (mobile ? 0.5 : 0.28));
     pivot.scale.setScalar((px / H) * visH);
     dotMat.uniforms.uAspect.value = W / H;
     dotMat.uniforms.uCenter.value.set(sx, 1 - sy);
@@ -379,7 +381,7 @@ export function createGlassScene(canvas: HTMLCanvasElement, opts: { lines: strin
   canvas.addEventListener("pointercancel", up);
 
   const fontsP = Promise.race([
-    Promise.all([document.fonts.load(`800 100px ${opts.fontFamily}`), document.fonts.ready]),
+    Promise.all([document.fonts.load(`${opts.fontWeight} 100px ${opts.fontFamily}`), document.fonts.ready]),
     new Promise((r) => setTimeout(r, 2500)),
   ]).then(() => { fontsReady = true; drawHeadline(); });
   const onFonts = () => { if (fontsReady) drawHeadline(); };

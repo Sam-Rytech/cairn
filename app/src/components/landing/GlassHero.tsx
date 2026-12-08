@@ -13,30 +13,23 @@ import { createGlassScene } from "./glassScene";
 // 0.16–0.84  the dots burst outward from the cube's centre
 // 0.80–1.00  the ground turns to the next section's colour, so the stage hands off with no seam
 const BEATS = { ui: [0.03, 0.2], appear: [0.04, 0.16], burst: [0.16, 0.84], handoff: [0.8, 1] } as const;
-const SECTIONS = ["#hero", "#crash", "#how"] as const;
-
-const Arrow = ({ d }: { d: string }) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>
-);
 
 export function GlassHero() {
   const stage = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const ui = useRef<HTMLDivElement>(null);
-  const spin = useRef<(d: 1 | -1) => void>(() => {});
   const [loaded, setLoaded] = useState(false);
   const [webgl, setWebgl] = useState(true);
-  const [active, setActive] = useState(0);
   const h = content.hero;
 
   useEffect(() => {
     const el = stage.current, cv = canvas.current;
     if (!el || !cv) return;
-    const family = getComputedStyle(document.documentElement).getPropertyValue("--font-poppins").trim() || "Poppins, sans-serif";
+    const family = getComputedStyle(document.documentElement).getPropertyValue("--font-serif").trim() || "Newsreader, serif";
     let scene: ReturnType<typeof createGlassScene>;
     try {
       scene = createGlassScene(cv, {
-        lines: h.lines, fontFamily: family,
+        lines: h.lines, fontFamily: family, fontWeight: 400,
         reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
         onModel: () => setLoaded(true),
       });
@@ -44,7 +37,6 @@ export function GlassHero() {
       setWebgl(false);
       return;
     }
-    spin.current = scene.spin;
     scene.layout();
     const ro = new ResizeObserver(() => scene.layout());
     ro.observe(cv);
@@ -68,13 +60,12 @@ export function GlassHero() {
     return () => { off(); ro.disconnect(); scene.destroy(); };
   }, [h.lines]);
 
-  const go = (i: number) => { setActive(i); scrollToTarget(SECTIONS[i]!); };
   const jump = (sel: string) => (e: React.MouseEvent) => { e.preventDefault(); scrollToTarget(sel); };
 
   return (
     <section ref={stage} id="hero" className={`glass-stage${webgl ? "" : " no-webgl"}`} aria-labelledby="hero-title">
       <div className="glass-hero">
-        <canvas ref={canvas} id="scene" aria-label="Rotatable glass cube in front of the words “Your runway, held.” Drag sideways to rotate." />
+        <canvas ref={canvas} id="scene" aria-label="A rotatable glass cube beside the words “Your runway, held.” Drag sideways to rotate." />
         <div ref={ui} className="glass-ui">
           <h1 id="hero-title" className={webgl ? "sr-only" : "glass-fallback"}>{h.lines.join(" ")}</h1>
           <header className="glass-nav">
@@ -85,21 +76,8 @@ export function GlassHero() {
               <li><Link href="/app">{content.nav.open}</Link></li>
             </ul>
           </header>
-          <div className="glass-arrows">
-            <button type="button" className="glass-arrow" aria-label="Turn the cube left" onClick={() => spin.current(-1)}><Arrow d="M19 12H5M11 6l-6 6 6 6" /></button>
-            <button type="button" className="glass-arrow" aria-label="Turn the cube right" onClick={() => spin.current(1)}><Arrow d="M5 12h14M13 6l6 6-6 6" /></button>
-          </div>
-          <nav className="glass-dots" aria-label="Sections">
-            {SECTIONS.map((s, i) => (
-              <button key={s} type="button" className={`glass-dot${i === active ? " active" : ""}`} aria-label={["Top", "The crash", "How it works"][i]} aria-current={i === active} onClick={() => go(i)} />
-            ))}
-          </nav>
           <p className="glass-tagline">{h.taglineA}<br />{h.taglineB} <strong>{h.taglineStrong}</strong></p>
-          <div className="glass-cta-row">
-            <Link href="/app" className="glass-cta">{h.primary}</Link>
-            <span className="glass-cta-line" />
-            <span className="glass-count" aria-hidden>{`0${active + 1}`}</span>
-          </div>
+          <Link href="/app" className="glass-cta">{h.primary} <span aria-hidden>→</span></Link>
           <div className={`glass-loader${loaded ? " done" : ""}`} aria-hidden>Loading model</div>
         </div>
       </div>
