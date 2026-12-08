@@ -1,7 +1,7 @@
 // Day 1 · 1.1 — member 2 approves proposal N, then member 1 executes it (vault signs).
 // Usage: pnpm approve:execute --index N [--yes]
 import { Connection, PublicKey } from "@solana/web3.js";
-import { RPC_URL, buildApproveIx, buildExecuteIx, env, list, loadKeypair } from "@cairn/lib";
+import { RPC_URL, buildApproveIx, buildExecuteIx, env, executeComputeLimitIx, list, loadKeypair } from "@cairn/lib";
 import { simulateOrSend } from "./lib-send.js";
 
 const args = process.argv.slice(2);
@@ -18,4 +18,4 @@ await simulateOrSend(c, [m1, m2], [buildApproveIx(multisigPda, index, m2.publicK
 if (!send) { console.log("Execute can only be simulated after the approval lands. Re-run with --yes."); process.exit(0); }
 const { instruction, lookupTableAccounts } = await buildExecuteIx(c, multisigPda, index, m1.publicKey);
 if (lookupTableAccounts.length) throw new Error("vault tx uses lookup tables; switch to a v0 transaction");
-await simulateOrSend(c, [m1], [instruction], true, `execute #${index}`);
+await simulateOrSend(c, [m1], [executeComputeLimitIx(), instruction], true, `execute #${index}`);

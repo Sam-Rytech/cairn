@@ -2,7 +2,7 @@
 // vault transaction + proposal, then approve and execute.
 import * as multisig from "@sqds/multisig";
 import {
-  Connection, PublicKey, Transaction, TransactionInstruction, TransactionMessage,
+  ComputeBudgetProgram, Connection, PublicKey, Transaction, TransactionInstruction, TransactionMessage,
 } from "@solana/web3.js";
 import { SQUADS_PROGRAM_ID } from "./squads";
 
@@ -47,6 +47,15 @@ export const buildProposeIxs = (params: {
 
 export const buildApproveIx = (multisigPda: PublicKey, transactionIndex: bigint, member: PublicKey) =>
   multisig.instructions.proposalApprove({ multisigPda, transactionIndex, member });
+
+/**
+ * Compute limit for an execute transaction. The default is 200k per top-level instruction, and an
+ * execute is one instruction. Squads itself costs ~41k (measured on the live protect execute: 67,329
+ * total vs ~26.5k inside Phoenix), and a Phoenix market order costs 120k–145k depending on the book,
+ * so "stop" would land at ~190–197k: too close. A limit alone adds no fee; only a CU price would.
+ */
+export const EXECUTE_COMPUTE_UNITS = 400_000;
+export const executeComputeLimitIx = () => ComputeBudgetProgram.setComputeUnitLimit({ units: EXECUTE_COMPUTE_UNITS });
 
 /** Execute an approved vault transaction (reads the on-chain transaction account). */
 export const buildExecuteIx = async (connection: Connection, multisigPda: PublicKey, transactionIndex: bigint, member: PublicKey) =>

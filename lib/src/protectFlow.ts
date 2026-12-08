@@ -7,7 +7,7 @@ import { phoenix, toWeb3Ix } from "./phoenix";
 import { LOT_SIZE_SOL, formatSol } from "./hedge";
 import { buildDelegateTraderIx, buildMarketOrderIx, buildNativeSolDepositIxs, buildUsdcDepositIxs, solToLamports } from "./phoenixIxs";
 import { getVaultUsdc } from "./treasury";
-import { buildApproveIx, buildExecuteIx, buildProposeIxs, getProposalPda, nextTransactionIndex } from "./proposals";
+import { buildApproveIx, buildExecuteIx, buildProposeIxs, executeComputeLimitIx, getProposalPda, nextTransactionIndex } from "./proposals";
 import { fetchMultisig, getVaultPda } from "./squads";
 import { readHedgeState } from "./state";
 import { buildVaultWithdrawNativeSolIx, readTraderAccount } from "./withdrawAttempt";
@@ -288,5 +288,5 @@ export const buildExecuteForWallet = async (c: Connection, multisigPda: PublicKe
   await requireWalletSol(c, wallet, WALLET_SOL_NEEDED.vote, "Signing this (network fee)");
   const { instruction, lookupTableAccounts } = await buildExecuteIx(c, multisigPda, index, wallet);
   if (lookupTableAccounts.length) throw new FlowError("This proposal uses lookup tables; execute it in the Squads app.");
-  return { tx: await unsignedWire(c, wallet, [instruction]), summary: [{ text: `Execute proposal #${index}. The vault signs its instructions on-chain.`, risky: false }] };
+  return { tx: await unsignedWire(c, wallet, [executeComputeLimitIx(), instruction]), summary: [{ text: `Execute proposal #${index}. The vault signs its instructions on-chain.`, risky: false }] };
 };
