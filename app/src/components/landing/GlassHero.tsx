@@ -1,10 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
 import { easeOutCubic, onFrame, pinProgress, range, scrollToTarget, smoothstep } from "@/lib/scroll";
 import { CairnMark } from "../CairnMark";
 import { content } from "./content";
 import type { GlassScene } from "./glassScene";
+import { MODEL_URL, startModelLoad } from "./modelLoad";
 
 // Beats, as windows of the hero stage's scroll progress:
 // 0.00–0.04  the glass hero as it loads, drag to turn the cube
@@ -21,6 +23,8 @@ export function GlassHero({ onLoad }: { onLoad?: (f: number) => void }) {
   const ui = useRef<HTMLDivElement>(null);
   const [webgl, setWebgl] = useState(true);
   const h = content.hero;
+  // Start the 1 MB model with the HTML, not after three.js.
+  preload(MODEL_URL, { as: "fetch", crossOrigin: "anonymous" });
 
   useEffect(() => {
     const el = stage.current, cv = canvas.current;
@@ -30,9 +34,11 @@ export function GlassHero({ onLoad }: { onLoad?: (f: number) => void }) {
     let cleanup = () => {};
     const report = (f: number) => { if (f > sent) { sent = f; onLoad?.(f); } };
     const noWebgl = () => { setWebgl(false); onLoad?.(1); };
-    // three.js (about 600 KB) loads on demand, so other pages and the first paint never wait for it.
+    // The model download and its worker start now, alongside three.js (about 600 KB, loaded on
+    // demand so other pages and the first paint never wait for it).
+    const job = startModelLoad();
     import("./glassScene").then(({ createGlassScene }) => {
-      if (disposed) return;
+      if (disposed) { job.worker?.terminate(); return; }
       let scene: GlassScene;
       try {
         scene = createGlassScene(cv, {
@@ -40,8 +46,10 @@ export function GlassHero({ onLoad }: { onLoad?: (f: number) => void }) {
           reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
           onModel: () => { model = true; },
           onProgress: (f) => report(f * 0.9),
+          model: job,
         });
       } catch {
+        job.worker?.terminate();
         noWebgl();
         return;
       }
@@ -70,7 +78,7 @@ export function GlassHero({ onLoad }: { onLoad?: (f: number) => void }) {
         if (sent < 1 && model && fonts && scene.warm()) report(1);
       });
       cleanup = () => { off(); ro.disconnect(); scene.destroy(); };
-    }, noWebgl);
+    }, () => { job.worker?.terminate(); noWebgl(); });
     return () => { disposed = true; cleanup(); };
   }, [h.lines, onLoad]);
 

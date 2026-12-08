@@ -1,36 +1,25 @@
-// Fetches and prepares the hero's glass model off the main thread: parse the GLB, weld each part's
-// vertices for smooth normals, merge the parts, centre them and scale the largest side to 1.
-// Posts progress as it downloads, then the finished arrays (transferred, not copied).
+// Prepares the hero's glass model off the main thread (the page sends the downloaded bytes): parse
+// the GLB, weld each part's vertices for smooth normals, merge the parts, centre them and scale the
+// largest side to 1. Posts the finished arrays back (transferred, not copied).
 import type { BufferGeometry, Mesh } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 
 type Out =
-  | { kind: "progress"; f: number }
   | { kind: "done"; position: Float32Array; normal: Float32Array; index: Uint32Array | Uint16Array | null }
   | { kind: "error"; message: string };
 const post = (m: Out, transfer: Transferable[] = []) => (self as unknown as Worker).postMessage(m, transfer);
 
-self.onmessage = async (e: MessageEvent<string>) => {
+self.onmessage = async (e: MessageEvent<ArrayBuffer | string>) => {
   try {
-    const res = await fetch(e.data);
-    if (!res.ok || !res.body) throw new Error(`model ${res.status}`);
-    const total = Number(res.headers.get("content-length")) || 0;
-    const reader = res.body.getReader();
-    const chunks: Uint8Array[] = [];
-    let got = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      chunks.push(value);
-      got += value.length;
-      if (total) post({ kind: "progress", f: got / total });
-    }
-    const buf = new Uint8Array(got);
-    let at = 0;
-    for (const c of chunks) { buf.set(c, at); at += c.length; }
+    let data: ArrayBuffer;
+    if (typeof e.data === "string") {
+      const res = await fetch(e.data);
+      if (!res.ok) throw new Error(`model ${res.status}`);
+      data = await res.arrayBuffer();
+    } else data = e.data;
 
-    const gltf = await new GLTFLoader().parseAsync(buf.buffer, "");
+    const gltf = await new GLTFLoader().parseAsync(data, "");
     gltf.scene.updateMatrixWorld(true);
     const parts: BufferGeometry[] = [];
     gltf.scene.traverse((o) => {

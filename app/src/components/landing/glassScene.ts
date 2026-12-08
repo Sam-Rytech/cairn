@@ -6,8 +6,8 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+import { startModelLoad, type ModelJob } from "./modelLoad";
 
-const MODEL_URL = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260929_212926_92423081-b0e4-4f5a-b650-14af6c05c058.glb";
 const FOV = 30;
 const CAM_Z = 10;
 export const GROUND = "#10175f";      // indigo-900: the page's one dark, shared with the chart panel and footer
@@ -161,7 +161,7 @@ export type GlassScene = {
   destroy: () => void;
 };
 
-export function createGlassScene(canvas: HTMLCanvasElement, opts: { lines: string[]; fontFamily: string; fontWeight: number; reducedMotion: boolean; onModel: () => void; onProgress?: (f: number) => void }): GlassScene {
+export function createGlassScene(canvas: HTMLCanvasElement, opts: { lines: string[]; fontFamily: string; fontWeight: number; reducedMotion: boolean; onModel: () => void; onProgress?: (f: number) => void; model?: ModelJob }): GlassScene {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: (window.devicePixelRatio || 1) < 1.5, alpha: false, powerPreference: "high-performance" });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   // Reading shader logs forces each compile to finish on the spot; the shaders are fixed, so skip it.
@@ -315,17 +315,20 @@ export function createGlassScene(canvas: HTMLCanvasElement, opts: { lines: strin
     buildDots();
   };
 
-  // Model: prepared in a worker (download, weld, merge, centre, scale to 1) so the page never
-  // freezes while it's processed. If workers fail, the same steps run here.
+  // Model: downloaded and handed to a worker (weld, merge, centre, scale to 1) so the page never
+  // freezes while it's processed. The page starts both before three.js arrives (see modelLoad).
+  // If the worker fails, the same steps run here on the bytes already downloaded.
+  let disposed = false;
   const useGeometry = (g: THREE.BufferGeometry) => {
+    if (disposed) return;
     cube.geometry.dispose();
     cube.geometry = g;
     bgDirty = true;
     opts.onModel();
   };
   const fallbackBox = () => useGeometry(new RoundedBoxGeometry(1, 1, 1, 8, 0.12));
-  const loadOnMainThread = () => new GLTFLoader().load(
-    MODEL_URL,
+  const parseOnMainThread = (buf: ArrayBuffer) => new GLTFLoader().parse(
+    buf, "",
     (gltf) => {
       gltf.scene.updateMatrixWorld(true);
       const parts: THREE.BufferGeometry[] = [];
@@ -348,28 +351,36 @@ export function createGlassScene(canvas: HTMLCanvasElement, opts: { lines: strin
       g.scale(k, k, k);
       useGeometry(g);
     },
-    (e) => { if (e.total) opts.onProgress?.(e.loaded / e.total); },
     fallbackBox,
   );
-  let worker: Worker | null = null;
-  try {
-    worker = new Worker(new URL("./modelWorker.ts", import.meta.url), { type: "module" });
+  const job = opts.model ?? startModelLoad();
+  const stopProgress = job.onProgress((f) => opts.onProgress?.(f));
+  let worker: Worker | null = job.worker;
+  let bytes: ArrayBuffer | null = null;
+  const workerFailed = () => {
+    worker?.terminate(); worker = null;
+    if (bytes) parseOnMainThread(bytes);
+  };
+  if (worker) {
     worker.onmessage = (e: MessageEvent) => {
-      const m = e.data as { kind: string; f?: number; position?: Float32Array; normal?: Float32Array; index?: Uint32Array | Uint16Array | null };
-      if (m.kind === "progress") { opts.onProgress?.(m.f!); return; }
+      const m = e.data as { kind: string; position?: Float32Array; normal?: Float32Array; index?: Uint32Array | Uint16Array | null };
+      if (m.kind === "error") return workerFailed();
       worker?.terminate(); worker = null;
-      if (m.kind === "error") { loadOnMainThread(); return; }
       const g = new THREE.BufferGeometry();
       g.setAttribute("position", new THREE.BufferAttribute(m.position!, 3));
       g.setAttribute("normal", new THREE.BufferAttribute(m.normal!, 3));
       if (m.index) g.setIndex(new THREE.BufferAttribute(m.index, 1));
       useGeometry(g);
     };
-    worker.onerror = () => { worker?.terminate(); worker = null; loadOnMainThread(); };
-    worker.postMessage(MODEL_URL);
-  } catch {
-    loadOnMainThread();
+    worker.onerror = workerFailed;
   }
+  job.bytes.then((buf) => {
+    if (disposed) return;
+    bytes = buf;
+    if (!worker) return parseOnMainThread(buf);
+    const copy = buf.slice(0); // the original stays here for a main-thread fallback; the copy is transferred
+    worker.postMessage(copy, [copy]);
+  }, fallbackBox);
 
   // Rotation: drag, inertia, idle drift, arrow spins.
   const Y = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(1, 0, 0);
@@ -500,6 +511,8 @@ export function createGlassScene(canvas: HTMLCanvasElement, opts: { lines: strin
       return true;
     },
     destroy: () => {
+      disposed = true;
+      stopProgress();
       worker?.terminate();
       canvas.removeEventListener("pointerdown", down);
       canvas.removeEventListener("pointermove", move);
