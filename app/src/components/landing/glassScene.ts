@@ -157,12 +157,15 @@ export type GlassScene = {
   spin: (dir: 1 | -1) => void;
   center: () => { x: number; y: number };
   ready: Promise<void>;
+  warm: () => boolean;
   destroy: () => void;
 };
 
-export function createGlassScene(canvas: HTMLCanvasElement, opts: { lines: string[]; fontFamily: string; fontWeight: number; reducedMotion: boolean; onModel: () => void }): GlassScene {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+export function createGlassScene(canvas: HTMLCanvasElement, opts: { lines: string[]; fontFamily: string; fontWeight: number; reducedMotion: boolean; onModel: () => void; onProgress?: (f: number) => void }): GlassScene {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: (window.devicePixelRatio || 1) < 1.5, alpha: false, powerPreference: "high-performance" });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  // Reading shader logs forces each compile to finish on the spot; the shaders are fixed, so skip it.
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
   // Clear colours are written to the screen as-is, so lerp and store them as sRGB values.
   const srgb = (hex: string) => { const c = new THREE.Color(hex); return [c.r, c.g, c.b].map((v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)); };
   const ground = srgb(GROUND), handoff = srgb(HANDOFF);
@@ -235,6 +238,8 @@ export function createGlassScene(canvas: HTMLCanvasElement, opts: { lines: strin
 
   let W = 1, H = 1, dpr = 1, mobile = false, sx = 0.5, sy = 0.5;
   let fontsReady = false;
+  // The back pass only sees the headline, which changes on resize or font load, not every frame.
+  let bgDirty = true;
 
   const drawHeadline = () => {
     text.width = Math.round(W * dpr);
@@ -257,6 +262,7 @@ export function createGlassScene(canvas: HTMLCanvasElement, opts: { lines: strin
     const gap = fs * 1.07, cap = fs * 0.7;
     opts.lines.forEach((l, i) => ctx.fillText(l, cx, cy + cap / 2 + (i - (opts.lines.length - 1) / 2) * gap));
     textTex.needsUpdate = true;
+    bgDirty = true;
   };
 
   const buildDots = () => {
@@ -284,7 +290,8 @@ export function createGlassScene(canvas: HTMLCanvasElement, opts: { lines: strin
   const layout = () => {
     W = Math.max(1, canvas.clientWidth);
     H = Math.max(1, canvas.clientHeight);
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Four passes run every frame; past 1.5x the extra pixels cost far more than they show.
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     mobile = W < 768 || W / H < 1;
     renderer.setPixelRatio(dpr);
     renderer.setSize(W, H, false);
@@ -292,6 +299,7 @@ export function createGlassScene(canvas: HTMLCanvasElement, opts: { lines: strin
     camera.updateProjectionMatrix();
     const bw = Math.round(W * dpr), bh = Math.round(H * dpr);
     for (const t of [rtBack, rtFront, rtScene]) t.setSize(bw, bh);
+    bgDirty = true;
     frontMat.uniforms.uResolution.value.set(bw, bh);
     backMat.uniforms.uResolution.value.set(bw, bh);
     if (fontsReady) drawHeadline();
@@ -307,19 +315,16 @@ export function createGlassScene(canvas: HTMLCanvasElement, opts: { lines: strin
     buildDots();
   };
 
-  // Model: merge every part, centre it, scale its largest side to 1.
-  const setGeometry = (g: THREE.BufferGeometry) => {
-    g.computeBoundingBox();
-    const box = g.boundingBox!;
-    const c = box.getCenter(new THREE.Vector3());
-    const size = box.getSize(new THREE.Vector3());
-    g.translate(-c.x, -c.y, -c.z);
-    g.scale(1 / Math.max(size.x, size.y, size.z), 1 / Math.max(size.x, size.y, size.z), 1 / Math.max(size.x, size.y, size.z));
+  // Model: prepared in a worker (download, weld, merge, centre, scale to 1) so the page never
+  // freezes while it's processed. If workers fail, the same steps run here.
+  const useGeometry = (g: THREE.BufferGeometry) => {
     cube.geometry.dispose();
     cube.geometry = g;
+    bgDirty = true;
     opts.onModel();
   };
-  new GLTFLoader().load(
+  const fallbackBox = () => useGeometry(new RoundedBoxGeometry(1, 1, 1, 8, 0.12));
+  const loadOnMainThread = () => new GLTFLoader().load(
     MODEL_URL,
     (gltf) => {
       gltf.scene.updateMatrixWorld(true);
@@ -334,12 +339,37 @@ export function createGlassScene(canvas: HTMLCanvasElement, opts: { lines: strin
         g.applyMatrix4(m.matrixWorld);
         parts.push(g);
       });
-      const merged = parts.length ? mergeGeometries(parts) : null;
-      setGeometry(merged ?? new RoundedBoxGeometry(1, 1, 1, 8, 0.12));
+      const g = parts.length ? mergeGeometries(parts) : null;
+      if (!g) return fallbackBox();
+      g.computeBoundingBox();
+      const box = g.boundingBox!, c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+      const k = 1 / Math.max(size.x, size.y, size.z);
+      g.translate(-c.x, -c.y, -c.z);
+      g.scale(k, k, k);
+      useGeometry(g);
     },
-    undefined,
-    () => setGeometry(new RoundedBoxGeometry(1, 1, 1, 8, 0.12)),
+    (e) => { if (e.total) opts.onProgress?.(e.loaded / e.total); },
+    fallbackBox,
   );
+  let worker: Worker | null = null;
+  try {
+    worker = new Worker(new URL("./modelWorker.ts", import.meta.url), { type: "module" });
+    worker.onmessage = (e: MessageEvent) => {
+      const m = e.data as { kind: string; f?: number; position?: Float32Array; normal?: Float32Array; index?: Uint32Array | Uint16Array | null };
+      if (m.kind === "progress") { opts.onProgress?.(m.f!); return; }
+      worker?.terminate(); worker = null;
+      if (m.kind === "error") { loadOnMainThread(); return; }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.BufferAttribute(m.position!, 3));
+      g.setAttribute("normal", new THREE.BufferAttribute(m.normal!, 3));
+      if (m.index) g.setIndex(new THREE.BufferAttribute(m.index, 1));
+      useGeometry(g);
+    };
+    worker.onerror = () => { worker?.terminate(); worker = null; loadOnMainThread(); };
+    worker.postMessage(MODEL_URL);
+  } catch {
+    loadOnMainThread();
+  }
 
   // Rotation: drag, inertia, idle drift, arrow spins.
   const Y = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(1, 0, 0);
@@ -389,8 +419,11 @@ export function createGlassScene(canvas: HTMLCanvasElement, opts: { lines: strin
 
   const render = (state: SceneState) => {
     renderer.autoClear = true;
-    renderer.setRenderTarget(rtBack);
-    renderer.render(bgScene, camera);
+    if (bgDirty) {
+      renderer.setRenderTarget(rtBack);
+      renderer.render(bgScene, camera);
+      bgDirty = false;
+    }
     renderer.setRenderTarget(rtFront);
     renderer.render(bgScene, camera);
     renderer.autoClear = false;
@@ -458,7 +491,16 @@ export function createGlassScene(canvas: HTMLCanvasElement, opts: { lines: strin
     spin: (dir) => { vx = vy = 0; spinLeft += dir * (Math.PI / 2); },
     center: () => ({ x: sx, y: sy }),
     ready: fontsP,
+    // Draw one dithered frame and one plain frame now, so every shader is compiled while the intro
+    // still covers the page, instead of freezing the first scroll.
+    warm: () => {
+      if (!fontsReady) return false;
+      render({ appear: 0.5, burst: 0.2, handoff: 0.5 });
+      render({ appear: 0, burst: 0, handoff: 0 });
+      return true;
+    },
     destroy: () => {
+      worker?.terminate();
       canvas.removeEventListener("pointerdown", down);
       canvas.removeEventListener("pointermove", move);
       canvas.removeEventListener("pointerup", up);

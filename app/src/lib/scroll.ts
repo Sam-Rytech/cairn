@@ -25,6 +25,7 @@ export function pinProgress(el: HTMLElement) {
 export function startScroll() {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!reduced) lenis = new Lenis({ lerp: 0.09, smoothWheel: true, wheelMultiplier: 0.9 });
+  if (document.documentElement.classList.contains("scroll-locked")) lenis?.stop();
   let raf = 0;
   const loop = (time: number) => {
     lenis?.raf(time);
@@ -37,6 +38,12 @@ export function startScroll() {
     lenis?.destroy();
     lenis = null;
   };
+}
+
+/** Hold the page still (the intro screen is up) or let it scroll again. */
+export function lockScroll(on: boolean) {
+  document.documentElement.classList.toggle("scroll-locked", on);
+  if (on) { lenis?.stop(); window.scrollTo(0, 0); } else lenis?.start();
 }
 
 export function onFrame(fn: Sub) {

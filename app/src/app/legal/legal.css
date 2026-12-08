@@ -1,0 +1,20 @@
+.legal { min-height: 100svh; display: flex; flex-direction: column; background: var(--indigo-50); color: var(--ink); --pad: clamp(18px, 5vw, 64px); }
+.legal-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 28px var(--pad); }
+.legal-logo { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
+.legal-logo svg { width: 22px; height: 24px; fill: currentColor; }
+.legal-logo b { font-weight: 600; font-size: 18px; letter-spacing: -0.02em; }
+.legal-head nav { display: flex; gap: 24px; }
+.legal-head nav a { font-family: var(--font-serif), serif; font-size: 18px; color: var(--ink); text-decoration: none; letter-spacing: -0.02em; }
+.legal-head nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.legal-body { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: clamp(32px, 8vh, 80px) var(--pad) 80px; }
+.legal-body h1 { font-family: var(--font-serif), serif; font-weight: 400; font-size: clamp(2.5rem, 1.6rem + 3vw, 4rem); line-height: 1; letter-spacing: -0.045em; }
+.legal-updated { margin-top: 14px; font-family: var(--font-mono), monospace; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--indigo-600); }
+.legal-lede { margin-top: 28px; font-size: 1.1875rem; line-height: 1.55; color: var(--ink); }
+.legal-body h2 { margin-top: 44px; font-family: var(--font-serif), serif; font-weight: 400; font-size: 1.75rem; letter-spacing: -0.03em; }
+.legal-body p, .legal-body li { color: var(--ink-soft); line-height: 1.65; }
+.legal-body p { margin-top: 12px; }
+.legal-body ul { margin: 12px 0 0; padding-left: 1.2em; display: grid; gap: 8px; }
+.legal-body a { color: var(--indigo-700); text-underline-offset: 3px; }
+.legal-body code { font-family: var(--font-mono), monospace; font-size: 0.875em; background: #fff; padding: 1px 6px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--stone-line); }
+.legal-foot { display: flex; justify-content: space-between; padding: 22px var(--pad); background: var(--ink); color: var(--indigo-200); font-size: 0.875rem; }
+.legal-foot a { color: #fff; text-decoration: none; }

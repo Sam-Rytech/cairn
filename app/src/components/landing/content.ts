@@ -64,5 +64,11 @@ export const content = {
     submit: "Load treasury",
     example: "Explore the example treasury",
   },
-  footer: { built: "Built on Squads v4 and Phoenix perps. Not audited.", code: "Source on GitHub", codeHref: "https://github.com/Sam-Rytech/cairn", open: "Open a treasury" },
+  footer: {
+    line: "Your runway, held.",
+    built: "Built on Squads v4 and Phoenix perps, on Solana mainnet.",
+    code: "Source on GitHub", codeHref: "https://github.com/Sam-Rytech/cairn", open: "Open a treasury",
+    example: "Example treasury", exampleHref: "/app?multisig=9AgaeVEBBcrNo3RCtpRHbFaYVGFWmRRCkfPNjMRmZJvf",
+    terms: "Terms", privacy: "Privacy", cookies: "Cookies", top: "Back to the top",
+  },
 };

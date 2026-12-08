@@ -32,9 +32,36 @@
 .glass-cta span { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--indigo-600); color: #fff; transition: transform 0.25s var(--ease-out); }
 .glass-cta:hover { background: var(--indigo-100); }
 .glass-cta:hover span { transform: translateX(3px); }
-.glass-loader { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-family: var(--font-mono), monospace; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.6; transition: opacity 0.6s; }
-.glass-loader.done { opacity: 0; }
-.no-webgl #scene, .no-webgl .glass-loader { display: none; }
+.no-webgl #scene { display: none; }
+
+/* Intro: covers the page until the hero has loaded, stacking the mark one stone at a time */
+html.scroll-locked, html.scroll-locked body { overflow: hidden; }
+.intro {
+  position: fixed; inset: 0; z-index: 100; background: var(--ink); color: #fff; display: grid; place-items: center;
+  /* A circular hole of radius --hole, opened from the centre when loading is done */
+  --hole: 0px;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--hole), #000 calc(var(--hole) + 1px));
+  mask-image: radial-gradient(circle at 50% 50%, transparent var(--hole), #000 calc(var(--hole) + 1px));
+}
+html:not(.js) .intro { display: none; }
+.intro.leaving { pointer-events: none; }
+.intro-disc { position: absolute; left: 50%; top: 50%; width: 200px; height: 200px; border-radius: 50%; background: rgba(165, 187, 255, 0.09); box-shadow: inset 0 0 0 1px rgba(165, 187, 255, 0.16); transform: translate(-50%, -50%) scale(0); pointer-events: none; }
+/* CAIRN, outlined like the footer's wordmark, drops in from above one letter at a time */
+.intro-word {
+  position: relative; display: flex; margin: 0; line-height: 1; letter-spacing: -0.02em; user-select: none;
+  font-family: var(--font-sans), sans-serif; font-weight: 800; font-size: min(24vw, 36vh);
+  color: var(--ink); -webkit-text-stroke: 3px var(--indigo-400); paint-order: stroke fill;
+  transition: opacity 0.4s ease, transform 0.6s cubic-bezier(0.7, 0, 0.84, 0);
+}
+.intro-letter { display: inline-block; transform: translate3d(0, -110vh, 0); transition: transform 0.75s cubic-bezier(0.2, 1.25, 0.4, 1); }
+.intro-letter.on { transform: none; }
+.intro.leaving .intro-word { opacity: 0; transform: scale(0.92); }
+
+/* As the circle opens, the hero's nav, tagline and button rise into place */
+.js:not(.intro-open) .glass-nav, .js:not(.intro-open) .glass-tagline, .js:not(.intro-open) .glass-cta { opacity: 0; transform: translateY(18px); }
+.glass-nav, .glass-tagline, .glass-cta { transition: opacity 0.8s ease 0.75s, transform 1s cubic-bezier(0.16, 1, 0.3, 1) 0.75s; }
+.glass-tagline { transition-delay: 0.85s; }
+.glass-cta { transition: opacity 0.8s ease 0.95s, transform 1s cubic-bezier(0.16, 1, 0.3, 1) 0.95s, background 0.25s; }
 .glass-fallback { position: absolute; left: var(--pad-x); right: var(--pad-x); top: 45%; transform: translateY(-50%); font-family: var(--font-serif), serif; font-size: clamp(56px, 11vw, 170px); line-height: 1; font-weight: 400; letter-spacing: -0.04em; color: #e9e9e9; }
 
 @media (max-width: 900px), (max-aspect-ratio: 1/1) {
@@ -92,7 +119,7 @@
 .crash-line { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
 .crash-line-plain { stroke: #8c93c4; stroke-dasharray: 9 7; }
 .crash-line-held { stroke: #fff; stroke-width: 5; }
-.crash-gap-label { fill: var(--indigo-200); font-family: var(--font-serif), serif; font-size: 22px; font-style: italic; transition: opacity 0.4s; }
+.crash-gap-label { fill: var(--indigo-200); font-family: var(--font-serif), serif; font-size: 22px; font-weight: 300; transition: opacity 0.4s; }
 .rider-halo { fill: #fff; opacity: 0.16; }
 .rider-held { fill: #fff; stroke: var(--indigo-600); stroke-width: 2.5; }
 .rider-plain { fill: var(--ink); stroke: #8c93c4; stroke-width: 3; }
@@ -113,8 +140,14 @@
 .path-inner { position: relative; max-width: 1180px; margin: 0 auto; display: grid; gap: clamp(80px, 14vh, 160px); }
 .path-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; }
 .path-ghost { fill: none; stroke: var(--indigo-200); stroke-width: 2; stroke-dasharray: 3 8; }
-.path-line { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
-.path-rider { fill: var(--indigo-600); stroke: #fff; stroke-width: 3; }
+.path-line { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+/* The lit stretch behind the head: a wide soft glow under a brighter core */
+.path-glow { fill: none; stroke: var(--indigo-400); stroke-width: 12; stroke-linecap: round; opacity: 0.28; }
+.path-hot { fill: none; stroke: var(--indigo-600); stroke-width: 3.5; stroke-linecap: round; }
+.path-core { fill: #fff; stroke: var(--indigo-600); stroke-width: 3; }
+.path-svg.idle .path-ring { animation-play-state: paused; }
+.path-ring { fill: none; stroke: var(--indigo-400); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: path-ping 2.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
+@keyframes path-ping { from { transform: scale(0.7); opacity: 0.9; } to { transform: scale(2.4); opacity: 0; } }
 .path-card { position: relative; z-index: 1; width: min(520px, 100%); border-radius: 28px; background: #fff; padding: clamp(24px, 3vw, 36px); box-shadow: inset 0 0 0 1px var(--stone-line), 0 24px 50px -36px rgba(16, 23, 95, 0.45); }
 .path-card.left { justify-self: start; }
 .path-card.right { justify-self: end; }
@@ -154,16 +187,34 @@
 .closing-row input:focus-visible { outline: none; }
 .closing-row:focus-within { box-shadow: inset 0 0 0 2px var(--indigo-600); }
 
-/* Footer: the page's dark again, with an outlined wordmark */
-.foot { background: var(--ink); color: var(--indigo-200); padding: clamp(28px, 5vh, 48px) var(--pad) 0; overflow: hidden; }
-.foot-row { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 0.875rem; }
-.foot-links { display: flex; gap: 24px; }
-.foot a { color: #fff; text-underline-offset: 4px; text-decoration-color: var(--indigo-400); }
-.wordmark-wrap { margin-top: clamp(28px, 6vh, 64px); line-height: 0; }
+/* Footer: the page's dark again. A big outlined wordmark, cut by a rule, sits over the legal row. */
+.foot { background: var(--ink); color: var(--indigo-200); padding: clamp(56px, 10vh, 110px) var(--pad) 0; overflow: hidden; }
+.foot a { color: inherit; text-decoration: none; transition: color 0.2s; }
+.foot a:hover { color: #fff; }
+.foot-top { display: flex; justify-content: space-between; gap: 48px; flex-wrap: wrap; }
+.foot-line { font-family: var(--font-serif), serif; font-size: clamp(2rem, 1.4rem + 2vw, 3.25rem); line-height: 1; letter-spacing: -0.04em; color: #fff; }
+.foot-built { margin-top: 14px; font-size: 0.9375rem; max-width: 34ch; }
+.foot-lead .arrow-pill { margin-top: 26px; }
+.arrow-pill-light { background: #fff; color: var(--ink) !important; border-color: #fff; }
+.arrow-pill-light:hover { background: var(--indigo-100); border-color: var(--indigo-100); }
+.foot-cols { display: flex; gap: clamp(36px, 6vw, 88px); }
+.foot-h { font-family: var(--font-mono), monospace; font-size: 0.6875rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--indigo-400); }
+.foot-cols ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; font-size: 0.9375rem; }
+.wordmark-wrap { margin-top: clamp(48px, 9vh, 100px); line-height: 0; user-select: none; -webkit-user-select: none; pointer-events: none; }
 .wordmark-fit {
-  display: inline-block; white-space: nowrap; line-height: 0.78; letter-spacing: 0.01em; font-family: var(--font-serif), serif; font-weight: 400;
-  color: transparent; -webkit-text-stroke: 1.5px var(--indigo-400); padding-bottom: 0.02em;
+  display: inline-block; white-space: nowrap; height: 0.6em; overflow: hidden; line-height: 0.92; letter-spacing: -0.02em;
+  font-family: var(--font-sans), sans-serif; font-weight: 800;
+  /* Fill in the footer colour over a stroke: only the outer edge shows, never the glyphs' inner joins. */
+  color: var(--ink); -webkit-text-stroke: 3px var(--indigo-400); paint-order: stroke fill;
+  user-select: none; -webkit-user-select: none;
 }
+.foot-bottom { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; border-top: 1px solid rgba(165, 187, 255, 0.22); padding: 22px 0 26px; font-size: 0.875rem; }
+.foot-icons { display: flex; gap: 10px; }
+.round-btn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(165, 187, 255, 0.3); background: transparent; color: var(--indigo-100); cursor: pointer; transition: background 0.2s, border-color 0.2s, color 0.2s; }
+.round-btn:hover { background: rgba(255, 255, 255, 0.08); border-color: var(--indigo-300); color: #fff; }
+.round-btn svg { width: 18px; height: 18px; fill: currentColor; }
+.foot-copy { margin: 0; color: var(--indigo-300); }
+.foot-legal { display: flex; align-items: center; justify-content: flex-end; gap: 22px; }
 
 /* Reveals, visible without JS */
 .js [data-reveal] {
@@ -193,17 +244,18 @@
 }
 @media (max-width: 760px) {
   .path-inner { gap: 56px; }
-  .path-card, .path-card.right { justify-self: stretch; width: auto; margin-left: 44px; }
+  .path-card, .path-card.right { justify-self: stretch; width: auto; }
   .path-cols, .path-stats { grid-template-columns: 1fr; }
-  .plug { justify-self: start; margin-left: -10px; width: 64px; }
-  .closing { margin-top: 0; text-align: left; padding-left: 44px; }
-  .closing-title, .closing-sub { margin-left: 0; }
-  .closing-form { justify-items: start; }
+  .closing { margin-top: 0; }
+  .foot-cols { flex-wrap: wrap; gap: 32px 48px; }
+  .foot-bottom { grid-template-columns: 1fr auto; }
+  .foot-copy { grid-row: 2; grid-column: 1 / -1; }
   .closing-row { flex-direction: column; border-radius: 24px; padding: 8px; }
   .closing-row input { padding: 10px 12px; }
   .closing-row .arrow-pill { justify-content: space-between; }
 }
 @media (prefers-reduced-motion: reduce) {
   .js [data-reveal] { opacity: 1; transform: none; transition: none; }
-  .story-step, .gap, .crash-gap-label, .plug, .plug-mark { transition: none; }
+  .story-step, .gap, .crash-gap-label, .plug, .plug-mark, .intro, .intro-word, .intro-letter, .glass-nav, .glass-tagline, .glass-cta { transition: none; }
+  .path-ring { animation: none; opacity: 0; }
 }

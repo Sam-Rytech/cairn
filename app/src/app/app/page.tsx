@@ -1,6 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useVisibleInterval } from "@/lib/useVisibleInterval";
 import { HedgePanel } from "@/components/HedgePanel";
 import { ProtectSteps } from "@/components/ProtectSteps";
 import { RunwayTrail } from "@/components/RunwayTrail";
@@ -45,7 +46,8 @@ export default function TreasuryPage() {
     }
   }, []);
 
-  useEffect(() => { void load(multisig); const id = setInterval(() => load(multisig), 30_000); return () => clearInterval(id); }, [multisig, load]);
+  const poll = useCallback(() => { void load(multisig); }, [multisig, load]);
+  useVisibleInterval(poll, 30_000);
   // Follow the live price until the user moves the slider.
   useEffect(() => { if (snap && !priceTouched) setPrice(snap.market.markPrice); }, [snap, priceTouched]);
   const onPrice = (p: number) => { setPrice(p); setPriceTouched(Math.abs(p - (snap?.market.markPrice ?? p)) >= 0.01); };

@@ -1,6 +1,7 @@
 "use client";
+import { useVisibleInterval } from "@/lib/useVisibleInterval";
 import { useWallet } from "@solana/wallet-adapter-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { RULE_LABEL, ruleMessage } from "@cairn/lib/rules";
 import { shortAddr } from "@/lib/model";
 
@@ -81,11 +82,7 @@ export function KeeperHealth({ vault, multisig, members }: { vault: string | nul
       setH((await res.json()) as Health);
     } catch { setH({ reachable: false }); }
   }, []);
-  useEffect(() => {
-    void load();
-    const id = setInterval(load, 30_000);
-    return () => clearInterval(id);
-  }, [load]);
+  useVisibleInterval(load, 30_000);
 
   if (!h) return <div className="keeper"><span className="dot-status idle" aria-hidden />Checking the keeper…</div>;
   if (!h.reachable) {
