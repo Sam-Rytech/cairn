@@ -1,6 +1,6 @@
 # Submission: Cairn
 
-Paste-ready text for the hackathon form, step by step. Only the two video links are still to fill (step 2). The description is kept under the form's 5,000-character limit; the "Check before you submit" list at the end covers the rest.
+Paste-ready text for the hackathon form, step by step. Everything is filled in, video links included. The description is kept under the form's 5,000-character limit; the "Check before you submit" list at the end covers the rest.
 
 ---
 
@@ -77,8 +77,8 @@ It runs on the public Solana mainnet RPC.
 
 - **GitHub:** https://github.com/Sam-Rytech/cairn
 - **Live demo:** https://cairnsol.vercel.app
-- **Demo video** (≤ 3 min): [paste after recording]
-- **Technical walkthrough** (≤ 5 min): [paste after recording]
+- **Demo video** (≤ 3 min): https://youtu.be/uUYOpiW47-Q
+- **Technical walkthrough** (≤ 5 min): https://youtu.be/Y0l1-tA63mE
 
 ## Step 3: Team & contact
 
@@ -107,10 +107,10 @@ Select none:
 
 ## Check before you submit
 
-- [ ] Both video links filled in step 2, and both play in a private window without signing in
-- [ ] Demo video shows at least one mainnet transaction on Solscan
+- [x] Both video links filled in step 2 (both answer publicly on YouTube; still worth one play in a private window)
+- [x] Demo video shows mainnet transactions (on Solana Explorer: the protect proposal executing and the keeper's short)
 - [ ] The live URL opens in a private window; `/app?multisig=9Agae…` shows the live position
-- [ ] The keeper's `/health` answers with `live: true` and `halted: null`
-- [ ] The GitHub README renders, and `keys/` and `.env` are not in the repo
+- [x] The keeper's `/health` answers with `live: true` and `halted: null`
+- [x] `keys/` and `.env` are not in the repo
 - [ ] Every Solscan link above opens
 - [ ] Press "Save Draft" after each step, then "Submit Project" on step 5

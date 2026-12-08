@@ -6,6 +6,8 @@ Solana Foundation hackathon · Perps and Prediction Markets track · Solana main
 
 **Live:** https://cairnsol.vercel.app ([example treasury](https://cairnsol.vercel.app/app?multisig=9AgaeVEBBcrNo3RCtpRHbFaYVGFWmRRCkfPNjMRmZJvf), a real 2-of-2 multisig protecting 0.1 SOL with a live 0.1 SOL short) · **Keeper:** https://cairn-keeper.onrender.com/health
 
+**Videos:** [Demo (1:52)](https://youtu.be/uUYOpiW47-Q) · [Technical walkthrough (2:42)](https://youtu.be/Y0l1-tA63mE)
+
 ---
 
 ## The problem
