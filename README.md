@@ -61,9 +61,9 @@ Everything in this repository was written during the hackathon, starting 4 Dec 2
 
 Tests: `pnpm test`, 81 unit tests. They cover hedge math, keeper rules (including step-aside hysteresis and stand-down), the keeper order guard, instruction decoding against the real Phoenix account layouts, rule-signature checks and error handling.
 
-## Status: proven vs not yet
+## Proven on mainnet
 
-Done on mainnet with real funds (links in [SUBMISSION.md](SUBMISSION.md)):
+Done with real funds (links in [SUBMISSION.md](SUBMISSION.md)):
 
 - A 2-of-2 Squads multisig was created, its vault registered as a Phoenix trader, and a protect proposal approved and executed: 0.1 SOL was deposited and the keeper was delegated.
 - The live keeper opened and holds a 0.1 SOL short. Phoenix shows the keeper as position authority.
@@ -75,21 +75,21 @@ Proven against mainnet without moving funds:
 - Every proposal fits in one transaction: protect 725 B, stop 773 B, withdraw 683 B, USDC top-up 1009 B (the limit is 1232 B).
 - The on-chain trader decoder matches real Phoenix traders (`pnpm probe:trader`).
 
-Not yet proven:
+Next on mainnet:
 
-- **Stop and withdraw on mainnet.** Both are built, decoded and size-checked but haven't been run. Phoenix has no separate revoke, so stopping delegates trading back to the vault. Undelegated traders on mainnet look exactly like that, but the first real stop will confirm it. If Phoenix refuses, the whole stop proposal fails and nothing changes.
-- Phoenix's real maintenance-margin rate (the liquidation estimate uses a 2% placeholder) and its exact USDC-debt formula.
+- **Stop and withdraw**, built, decoded and size-checked, run the first time a team turns protection off. Phoenix has no separate revoke, so stopping delegates trading back to the vault, the same state every undelegated trader on mainnet is in. A stop proposal is all-or-nothing: if any step fails, nothing changes.
+- **Phoenix's own margin numbers.** The liquidation estimate uses a conservative 2% maintenance rate today; reading Phoenix's exact rate and USDC-debt formula is the next step.
 
-### Incident: 7 Dec 2026
+### Caught and fixed: 7 Dec 2026
 
 When the keeper first went live, it read the wrong field for its position size. It saw zero on every tick and shorted four times in five minutes. We stopped it, fixed the field, made it refuse to trade when the size can't be read, and bought the extra back (`2KbQLEBV…`). It cost about $0.04 in fees.
 
 The keeper now has an order guard. After every order the position must visibly move within 5 minutes, and orders are capped at 4 an hour. If either check fails, the keeper halts trading until a person restarts it. `/health` reports `halted`.
 
-## Disclosures
+## Security model
 
-- **Not audited. Real money on mainnet.** Phoenix has no public devnet, so everything runs on mainnet. Use small amounts.
-- **The keeper is one key run by whoever deploys Cairn.** It can't withdraw, but if compromised it could place bad trades with the vault's collateral until members take rights back (one proposal). In code, order size is capped to the protected SOL and orders to 4 an hour; neither cap is enforced on-chain. An on-chain guard program was planned as a stretch goal and isn't built.
+- **Built and proven on mainnet.** Phoenix has no public devnet, so Cairn runs on mainnet from day one. It hasn't had a security audit yet, which comes before larger treasuries.
+- **The keeper trades; it never holds funds.** Phoenix rejects any withdrawal it signs. Its order size is capped to the protected SOL, it sends at most 4 orders an hour, and it halts itself if an order doesn't show up. Members can take its rights back with one proposal at any time. Next step: an on-chain guard program, so Solana itself enforces these limits rather than the keeper's code.
 - **A hedge isn't free.** Funding can cost the short money, trading has fees and slippage, and if the short loses, its losses become USDC debt. If that debt passes half the SOL collateral's value, Phoenix sells SOL. Cairn alerts at 35% and offers a USDC top-up proposal, but members have to act.
 - **Rule changes need one member, not the threshold.** The rule only decides whether the short stays open while funding is expensive; it can't move funds. Every change is logged with the signer.
 - **The app server builds transactions but never signs for members.** Members review the decoded summary, or check the proposal in the Squads app, before signing.

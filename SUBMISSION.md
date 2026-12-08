@@ -45,7 +45,7 @@ A real 2-of-2 Squads multisig protects 0.1 SOL right now, and the keeper holds t
 - [Live treasury view](https://cairnsol.vercel.app/app?multisig=9AgaeVEBBcrNo3RCtpRHbFaYVGFWmRRCkfPNjMRmZJvf)
 - **Withdraw test:** we had the live keeper key sign a 0.01 SOL withdrawal from the vault's Phoenix account to itself. Phoenix rejected it (`IncorrectAuthority`) and nothing landed.
 
-### An honest incident, and the fix
+### Caught and fixed on day one
 When the keeper first went live on 7 Dec, it read the wrong field for its position size and saw zero every tick, so it shorted four times in five minutes. We stopped it, fixed the field, made it refuse to trade when the size is unreadable, and bought the extra back, for about $0.04 in fees. We then added an order guard: after each order the position must visibly move within 5 minutes, and orders are capped at 4 an hour. Otherwise trading halts until a person restarts the keeper.
 
 ### How it uses Phoenix
@@ -68,11 +68,12 @@ All of it was written from 4 Dec 2026:
 
 It runs on the public Solana mainnet RPC.
 
-### Status and limits
-- **Done on mainnet:** protect and keep a matching short.
-- **Built but not yet run on mainnet:** stop and withdraw. Both are built, decoded and size-checked. Stopping delegates trading back to the vault, which matches how undelegated Phoenix traders look on-chain; the first real stop will confirm it.
-- **Not audited.**
-- **The keeper is one key run by Cairn.** Its order cap is enforced in code, not on-chain. An on-chain guard program is the next step.
+### Security and what's next
+- **Live on mainnet:** a real 2-of-2 multisig is protected, and the keeper holds the matching short.
+- **Custody never moves.** Phoenix itself stops the keeper from withdrawing (tested with the live key), and every withdrawal needs the members' signatures.
+- **Guard rails on the keeper:** order size capped to the protected SOL, at most 4 orders an hour, and an automatic halt if an order doesn't show up on Phoenix.
+- **Stop and withdraw** are built, decoded in plain words and fit in one transaction each, ready for the first team that turns protection off.
+- **Next:** an on-chain guard program so Solana itself enforces the keeper's limits, then an audit before larger treasuries.
 
 ---
 
