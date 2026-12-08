@@ -33,6 +33,10 @@ export const keeperConfigFromEnv = (): KeeperConfig => ({
   hedgeRatio: Number(process.env.KEEPER_HEDGE_RATIO ?? DEFAULT_KEEPER_CONFIG.hedgeRatio),
 });
 
+// Price at most every 2 min and funding every 15 min, instead of both every tick: Phoenix's
+// public API rate-limits by IP, and Render's shared IPs hit that limit. Trader state stays fresh.
+const KEEPER_MARKET_CACHE = { priceTtlMs: 120_000, fundingTtlMs: 15 * 60_000 };
+
 export const runTick = async (p: {
   connection: Connection; vault: PublicKey; keeper: Keypair; live: boolean; cfg?: KeeperConfig;
   /** Order-confirmation guard: may this tick send a live order, given the short Phoenix reports now? */
@@ -42,7 +46,7 @@ export const runTick = async (p: {
 }): Promise<TickEvent> => {
   const ev: TickEvent = { at: new Date().toISOString(), ok: false, live: p.live };
   try {
-    const [state, market, trader] = await Promise.all([readHedgeState(p.vault), getSolMarket(), readTraderAccount(p.connection, p.vault)]);
+    const [state, market, trader] = await Promise.all([readHedgeState(p.vault), getSolMarket("SOL", Date.now(), KEEPER_MARKET_CACHE), readTraderAccount(p.connection, p.vault)]);
     Object.assign(ev, { markPrice: market.markPrice, aprToShorts: market.aprToShorts, protectedSol: state.protectedSol, shortSol: state.shortSol, riskState: state.riskState });
     if (!state.registered) throw new Error("vault is not a Phoenix trader yet");
     ev.debtRatio = usdcDebtRatio(state.quoteCollateralUsd, state.protectedSol, market.markPrice);
