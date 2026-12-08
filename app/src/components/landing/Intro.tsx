@@ -13,6 +13,10 @@ const STAGGER = 150; // ms between letters, at the fastest
 // 150–650    a faint disc swells from the centre
 // 550–1500   a hole opens inside the disc and widens until the hero fills the screen
 const EXIT = { disc: [150, 650], hole: [550, 1500] } as const;
+// Set once the intro has played. A module survives client-side navigation, so coming back to the
+// landing page from /app (the model already downloaded) skips the intro; a full reload plays it again.
+let played = false;
+
 const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const outCubic = (t: number) => 1 - (1 - t) ** 3;
 const span = (t: number, [a, b]: readonly [number, number]) => Math.min(1, Math.max(0, (t - a) / (b - a)));
@@ -25,12 +29,13 @@ const span = (t: number, [a, b]: readonly [number, number]) => Math.min(1, Math.
  */
 export function Intro({ progress }: { progress: React.RefObject<number> }) {
   const [shown, setShown] = useState(0);
-  const [phase, setPhase] = useState<"loading" | "leaving" | "gone">("loading");
+  const [phase, setPhase] = useState<"loading" | "leaving" | "gone">(() => (played ? "gone" : "loading"));
   const pageLoaded = useRef(false);
   const cover = useRef<HTMLDivElement>(null);
   const disc = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
+    if (played) return;
     lockScroll(true);
     const start = performance.now();
     const onLoad = () => { pageLoaded.current = true; };
@@ -60,7 +65,7 @@ export function Intro({ progress }: { progress: React.RefObject<number> }) {
     document.documentElement.classList.add("intro-open");
     const el = cover.current, d = disc.current;
     if (!el || !d || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const t = window.setTimeout(() => setPhase("gone"), 400);
+      const t = window.setTimeout(() => { played = true; setPhase("gone"); }, 400);
       return () => clearTimeout(t);
     }
     const start = performance.now();
@@ -77,7 +82,7 @@ export function Intro({ progress }: { progress: React.RefObject<number> }) {
       d.style.transform = `translate(-50%, -50%) scale(${r / 100})`;
       d.style.opacity = String(0.9 * (1 - k));
       el.style.setProperty("--hole", `${hole}px`);
-      if (t >= EXIT.hole[1]) { setPhase("gone"); return; }
+      if (t >= EXIT.hole[1]) { played = true; setPhase("gone"); return; }
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
