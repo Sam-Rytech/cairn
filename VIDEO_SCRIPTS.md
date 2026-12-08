@@ -9,8 +9,8 @@ Each script has a timing, what's on screen, and what to say. The spoken lines ru
 ## Before you record
 
 - Open these tabs, in this order:
-  1. https://cairn-gamma-ten.vercel.app (let the intro play once, then reload so the cube is cached)
-  2. https://cairn-gamma-ten.vercel.app/app?multisig=9AgaeVEBBcrNo3RCtpRHbFaYVGFWmRRCkfPNjMRmZJvf
+  1. https://cairnsol.vercel.app (let the intro play once, then reload so the cube is cached)
+  2. https://cairnsol.vercel.app/app?multisig=9AgaeVEBBcrNo3RCtpRHbFaYVGFWmRRCkfPNjMRmZJvf
   3. Protect executed: https://solscan.io/tx/61rUCawa6pH2hBQUSR57FuvfS6BBH9qNaUWFaCG6jqwu8tZau28ZHvE4u3mSb89SCjovrFrJyqrWYA9sVgsjidDy
   4. Keeper opens the short: https://solscan.io/tx/5MrLkN1AhA4JZbszFd7xNQQ3kMzBwfewdRisaLyyAYjDxZtnt3Ge34jdGC1o4BxjpZkXgd9bHWCLqddRMB2byGNi
   5. (Walkthrough only) the GitHub repo and VS Code with the files listed below

@@ -4,7 +4,7 @@
 
 Solana Foundation hackathon · Perps and Prediction Markets track · Solana mainnet
 
-**Live:** https://cairn-gamma-ten.vercel.app ([example treasury](https://cairn-gamma-ten.vercel.app/app?multisig=9AgaeVEBBcrNo3RCtpRHbFaYVGFWmRRCkfPNjMRmZJvf), a real 2-of-2 multisig protecting 0.1 SOL with a live 0.1 SOL short) · **Keeper:** https://cairn-keeper.onrender.com/health
+**Live:** https://cairnsol.vercel.app ([example treasury](https://cairnsol.vercel.app/app?multisig=9AgaeVEBBcrNo3RCtpRHbFaYVGFWmRRCkfPNjMRmZJvf), a real 2-of-2 multisig protecting 0.1 SOL with a live 0.1 SOL short) · **Keeper:** https://cairn-keeper.onrender.com/health
 
 ---
 

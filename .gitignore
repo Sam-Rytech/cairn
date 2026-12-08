@@ -14,3 +14,6 @@ keeper/rule.json
 .vercel
 .env*
 !.env.example
+demo-video/
+walk-video/
+videos/

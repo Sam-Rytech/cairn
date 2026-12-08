@@ -73,7 +73,7 @@ Status keys: ⏳ not started · 🔄 in progress · ✅ passed · ❌ failed (fa
 ### Day 4
 - [~] Bug fixes from video — no video yet. Pre-submit sweep done 5 Dec: `next build` passes, lockfile frozen-install OK, no secrets outside `keys/`. Fixed: in production the app no longer reads `keys/keeper.json` (the dynamic path made the bundler trace the whole repo, risking shipping the keeper secret); production needs `KEEPER_PUBKEY`
 - [~] Submission form — draft in `SUBMISSION.md` with TODOs for links, tx signatures and the honest-status lines
-- [~] Deployed: app live at https://cairn-gamma-ten.vercel.app (Vercel project `cairn`, root `app`, Node 24, env `KEEPER_PUBKEY` + `RPC_URL`). Keeper on Render free tier (`render.yaml`), `KEEPER_URL` set on Vercel 5 Dec; app reports it reachable. Fix needed for Vercel: pnpm override `rpc-websockets: 9.3.8` (9.3.9 require()s ESM-only uuid 14 → ERR_REQUIRE_ESM in serverless functions)
+- [~] Deployed: app live at https://cairnsol.vercel.app (Vercel project `cairn`, root `app`, Node 24, env `KEEPER_PUBKEY` + `RPC_URL`). Keeper on Render free tier (`render.yaml`), `KEEPER_URL` set on Vercel 5 Dec; app reports it reachable. Fix needed for Vercel: pnpm override `rpc-websockets: 9.3.8` (9.3.9 require()s ESM-only uuid 14 → ERR_REQUIRE_ESM in serverless functions)
 - [ ] Submitted + verified links
 
 ## Key addresses (fill in)
@@ -86,7 +86,7 @@ Status keys: ⏳ not started · 🔄 in progress · ✅ passed · ❌ failed (fa
 | Member 1 (creator / fee payer, local) | 2g8wTDF5jdc3ETBxNptig9H3W3Q6wxH28CJtuSJXrqjT |
 | Member 2 (local) | 9JJbNYLJTY616mi55tZ3GGJW2WYPFW6Sr3WWNut6KJQE |
 | Keeper (position authority) | 6zg9mCVcxeZ8pHWDDjENosjhvYNhrwNnDc46gtEN3BLK |
-| Demo app URL | https://cairn-gamma-ten.vercel.app |
+| Demo app URL | https://cairnsol.vercel.app |
 | Keeper health URL | https://cairn-keeper.onrender.com/health (Render free web service, simulate-only, watching the demo multisig until ours exists) |
 | GitHub | https://github.com/Sam-Rytech/cairn (public) |
 

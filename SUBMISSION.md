@@ -39,7 +39,7 @@ Cairn hedges the treasury where it already sits.
 A real 2-of-2 Squads multisig protects 0.1 SOL right now, and the keeper holds the matching 0.1 SOL short:
 - [Protect proposal executed](https://solscan.io/tx/61rUCawa6pH2hBQUSR57FuvfS6BBH9qNaUWFaCG6jqwu8tZau28ZHvE4u3mSb89SCjovrFrJyqrWYA9sVgsjidDy) (0.1 SOL deposited, keeper delegated)
 - [Keeper opens the short](https://solscan.io/tx/5MrLkN1AhA4JZbszFd7xNQQ3kMzBwfewdRisaLyyAYjDxZtnt3Ge34jdGC1o4BxjpZkXgd9bHWCLqddRMB2byGNi)
-- [Live treasury view](https://cairn-gamma-ten.vercel.app/app?multisig=9AgaeVEBBcrNo3RCtpRHbFaYVGFWmRRCkfPNjMRmZJvf)
+- [Live treasury view](https://cairnsol.vercel.app/app?multisig=9AgaeVEBBcrNo3RCtpRHbFaYVGFWmRRCkfPNjMRmZJvf)
 - **Withdraw test:** we had the live keeper key sign a 0.01 SOL withdrawal from the vault's Phoenix account to itself. Phoenix rejected it (`IncorrectAuthority`) and nothing landed.
 
 ### An honest incident, and the fix
@@ -76,7 +76,7 @@ It runs on the public Solana mainnet RPC.
 ## Step 2: Links
 
 - **GitHub:** https://github.com/Sam-Rytech/cairn
-- **Live demo:** https://cairn-gamma-ten.vercel.app
+- **Live demo:** https://cairnsol.vercel.app
 - **Demo video** (≤ 3 min): [paste after recording]
 - **Technical walkthrough** (≤ 5 min): [paste after recording]
 
