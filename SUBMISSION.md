@@ -19,7 +19,7 @@ Keep your team's runway steady. Cairn hedges a Squads multisig's SOL treasury wi
 ---
 
 ### The problem
-Solana teams keep their treasury in SOL inside a Squads multisig, but pay salaries in dollars. When SOL halves, so does their runway, even though nobody spent anything. Today the options are to sell the SOL or hand it to a pooled protocol.
+Solana teams keep their treasury in SOL inside a Squads multisig, but pay salaries in dollars. When SOL halves, so does their runway, even though nobody spent anything. Today the options are to sell the SOL or hand it to a pooled protocol. Squads alone secures over $10B for Solana teams.
 
 ### What Cairn does
 Cairn hedges the treasury where it already sits.
@@ -34,6 +34,9 @@ Cairn hedges the treasury where it already sits.
 - **The live position.** Short size, entry price, gain or loss, liquidation price, funding to shorts, Phoenix's risk state, a USDC debt meter and keeper status.
 - **Every action is a Squads proposal** members sign in their own wallets: protect, stop, withdraw, and a USDC top-up. Before anyone signs, Cairn decodes each instruction into plain words and flags anything that isn't a standard Cairn step, such as a withdrawal to another wallet.
 - **Keeper rule.** "Always protect", or "Protect when paid", which steps aside when funding to shorts falls below −10% a year and returns above −5%. Members change it by signing a message, checked against the multisig on-chain.
+
+### Business model
+The keeper's orders are Phoenix market orders, so Cairn can earn a builder fee on each one through Phoenix's Flight builder codes, paid by the protected treasury. The app, decoder and keeper rule stay free.
 
 ### Running on mainnet
 A real 2-of-2 Squads multisig protects 0.1 SOL right now, and the keeper holds the matching 0.1 SOL short:

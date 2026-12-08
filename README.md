@@ -17,6 +17,8 @@ A team keeps its treasury in SOL inside a Squads multisig and pays salaries in d
 - sell the SOL, giving up the upside, or
 - hand it to a pooled protocol and take on its custody and contract risk.
 
+The market is the treasuries already sitting in multisigs: Squads alone secures over $10B for Solana teams ([Squads docs](https://docs.squads.so/main/llms-full.txt)).
+
 ## How Cairn works
 
 1. **The vault becomes a Phoenix trader.** Phoenix lets a trader's owner be a program address, which is what a Squads vault is. Registration is paid by any wallet, and the vault doesn't sign.
@@ -41,6 +43,10 @@ The landing page is at `/`. The treasury dashboard is at `/app`, and it loads th
 - **Keeper status and rule.** Running/behind/unreachable, last action, and the rule: *Always protect* or *Protect when paid*. Protect when paid steps aside when holding the short costs more than 10% a year, and comes back below 5%. Any member changes the rule by signing a message in their wallet. The keeper checks the signature against the multisig's members on-chain, and no funds move.
 - **Every action is a wallet-signed proposal.** Protect, approve, execute, stop, withdraw, and a USDC top-up to pay down debt. Before signing, members see each instruction **in plain words**. Anything that isn't a standard Cairn step is flagged, such as a withdrawal to another wallet or trading rights given to an unknown key.
 - **Outages degrade gently.** If Solana RPC or Phoenix's API stops answering, the page keeps the last good numbers, clearly marked as not live, and names which service is down. A wallet without enough SOL is told before it signs.
+
+## Business model
+
+The keeper's orders are Phoenix market orders, and Phoenix's Flight builder codes let the app that sends a taking order add its own fee on top. Cairn would earn that builder fee on each keeper order, paid by the protected treasury. Revenue then grows with the SOL under protection and how often the hedge is rebalanced. The app, the instruction decoder and the keeper rule stay free. Not switched on yet: today's keeper orders carry no builder fee.
 
 ## What was built during the hackathon
 
