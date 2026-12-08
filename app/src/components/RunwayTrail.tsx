@@ -102,7 +102,7 @@ export function RunwayTrail({ vm, price, onPrice, share, onShare }: {
       {choose && (
         <div className="share">
           <label htmlFor="share">Protect</label>
-          <output htmlFor="share" className="share-value">{pct}% of the SOL <span>({Math.round(vm.totalSol * share).toLocaleString("en-US")} of {Math.round(vm.totalSol).toLocaleString("en-US")} SOL)</span></output>
+          <output htmlFor="share" className="share-value">{pct}% of the SOL <span>({solAmount(vm.totalSol * share)} of {solAmount(vm.totalSol)} SOL)</span></output>
           <input id="share" type="range" min={0} max={1} step={0.05} value={share} onChange={(e) => onShare(Number(e.target.value))} />
           <p className="share-note">The rest stays plain SOL: it falls in a crash and rises in a pump.</p>
         </div>
@@ -149,3 +149,7 @@ function Outcomes({ vm, share, choose }: { vm: ViewModel; share: number; choose:
     </table>
   );
 }
+
+/** Whole SOL for big treasuries; small ones keep enough decimals that 0.885 doesn't read as 1. */
+const solAmount = (n: number) =>
+  n.toLocaleString("en-US", { maximumFractionDigits: n >= 100 ? 0 : n >= 10 ? 1 : 3 });

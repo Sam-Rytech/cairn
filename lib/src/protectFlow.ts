@@ -245,30 +245,34 @@ export interface ProposalView {
   summary: { text: string; risky: boolean }[];
 }
 
-/** Recent proposals with decoded contents (newest first). */
-export const listProposals = async (c: Connection, multisigPda: PublicKey, keeper?: PublicKey, n = 5): Promise<ProposalView[]> => {
+/**
+ * Recent Cairn proposals with decoded contents (newest first): those whose vault transaction
+ * calls Phoenix. A team's other Squads proposals (payroll, config changes) belong in the Squads
+ * app; counting them here made a new treasury look half-protected. Looks back `scan` indexes.
+ */
+export const listProposals = async (c: Connection, multisigPda: PublicKey, keeper?: PublicKey, n = 5, scan = 12): Promise<ProposalView[]> => {
   const ms = await fetchMultisig(c, multisigPda);
   const vault = getVaultPda(multisigPda, 0);
   const last = BigInt(ms.transactionIndex.toString());
   const out: ProposalView[] = [];
-  for (let i = last; i > 0n && out.length < n; i--) {
+  const stop = last - BigInt(scan);
+  for (let i = last; i > 0n && i > stop && out.length < n; i--) {
     try {
+      // Read the vault transaction first: anything that doesn't call Phoenix isn't Cairn's.
+      // Config changes and batches have no vault transaction at all, so they're skipped too.
+      const vt = await multisig.accounts.VaultTransaction.fromAccountAddress(c, multisig.getTransactionPda({ multisigPda, index: i })[0]).catch(() => null);
+      if (!vt) continue;
+      const keys = vt.message.accountKeys;
+      if (!vt.message.instructions.some((ix) => keys[ix.programIdIndex]?.toBase58() === PHOENIX_PROGRAM)) continue;
       const p = await multisig.accounts.Proposal.fromAccountAddress(c, getProposalPda(multisigPda, i));
-      let summary: ProposalView["summary"] = [];
-      try {
-        const vt = await multisig.accounts.VaultTransaction.fromAccountAddress(c, multisig.getTransactionPda({ multisigPda, index: i })[0]);
-        const keys = vt.message.accountKeys;
-        summary = describeInstructions(
-          vt.message.instructions.map((ix) => ({
-            programId: keys[ix.programIdIndex]!,
-            keys: Array.from(ix.accountIndexes).map((k) => ({ pubkey: keys[k]! })),
-            data: Uint8Array.from(ix.data),
-          })),
-          { vault, keeper },
-        );
-      } catch {
-        summary = [{ text: "Not a vault transaction (config change or batch). Review it in the Squads app.", risky: true }];
-      }
+      const summary = describeInstructions(
+        vt.message.instructions.map((ix) => ({
+          programId: keys[ix.programIdIndex]!,
+          keys: Array.from(ix.accountIndexes).map((k) => ({ pubkey: keys[k]! })),
+          data: Uint8Array.from(ix.data),
+        })),
+        { vault, keeper },
+      );
       out.push({ index: i.toString(), status: p.status.__kind, approvals: p.approved.map((a) => a.toBase58()), threshold: ms.threshold, summary });
     } catch {
       // No proposal account for this index (closed or never created).
