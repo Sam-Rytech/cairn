@@ -94,7 +94,7 @@ export function WhatIfChart({ history, sol }: { history: PricePoint[]; sol: numb
           </div>
         )}
       </div>
-      <details className="table-view">
+      <details className="table-view more">
         <summary>Show as a table</summary>
         <table>
           <thead><tr><th>Day</th><th>SOL price</th><th>Protected</th><th>Unprotected</th></tr></thead>

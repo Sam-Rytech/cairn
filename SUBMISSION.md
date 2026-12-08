@@ -1,83 +1,116 @@
-# Submission draft: Cairn
+# Submission: Cairn
 
-Paste-ready text for the hackathon form. Fill every `[TODO]` before submitting, and delete lines that end up untrue (see "Check before you submit").
-
----
-
-**Project name:** Cairn
-
-**Track:** Perps and Prediction Markets
-
-**One-liner (≤ 100 characters):**
-Keep your team's runway steady: hedge a Squads SOL treasury on Phoenix without the SOL leaving the multisig.
-
-**Links**
-- GitHub: https://github.com/Sam-Rytech/cairn
-- Live demo: https://cairn-gamma-ten.vercel.app
-- Demo video (≤ 3 min): [TODO]
-- Technical walkthrough (≤ 5 min): [TODO]
+Paste-ready text for the hackathon form, step by step. Only the two video links are still to fill (step 2). The description is kept under the form's 5,000-character limit; the "Check before you submit" list at the end covers the rest.
 
 ---
 
-## Description
+## Step 1: Project info
 
-Solana teams keep their treasury in SOL inside a Squads multisig but pay salaries in dollars. When SOL falls 20%, months of runway disappear without anyone spending anything. Today the choices are to sell the SOL or to hand it to a pooled protocol.
+**Project name**
 
-Cairn hedges the treasury where it already sits. The Squads vault becomes a Phoenix trader in its own right, since Phoenix allows a program address as trader authority. One multisig proposal does two things: it deposits SOL from the vault into the vault's own Phoenix account, and it gives *trading rights only* to the Cairn keeper (`DelegateTrader`). The keeper opens a short SOL perp the same size as the deposit, so the dollar value, and with it the runway, stays roughly flat. Phoenix doesn't let a position authority withdraw, so every withdrawal still needs the multisig.
+Cairn
 
-The app shows runway as a calendar "trail" with a price slider to stress-test a fall in SOL. It also replays the last 7 days protected vs unprotected from Phoenix's hourly mark price and funding, and shows the live position:
-- short P&L and funding APR
-- a liquidation estimate
-- a USDC debt meter
-- keeper status
+**One-liner** (form limit 280 characters)
 
-Every action is a Squads proposal the member signs in their own wallet: protect, approve, execute, stop, withdraw, and a USDC top-up to pay down debt. Before they sign, Cairn decodes each instruction into plain words and flags anything that isn't a standard Cairn step, such as a withdrawal to another wallet or trading rights given to an unknown key. Members choose the keeper's rule, "Always protect" or "Protect when paid", by signing a message. The keeper checks the signer against the multisig on-chain.
+Keep your team's runway steady. Cairn hedges a Squads multisig's SOL treasury with a short SOL perp on Phoenix, and the SOL never leaves an account the multisig controls. The keeper can trade but can't withdraw, and that limit is enforced by Phoenix itself.
 
-## How it uses Phoenix
+**Description** (form limit 5,000 characters; paste everything between the lines)
 
-- Trader registration for an off-curve Squads vault PDA, through `build-register-ixs` / `send-register-ixs`. The vault doesn't sign.
-- Native SOL collateral deposits (ReallocTrader + transfer + SyncNative), signed by the vault inside a Squads vault transaction.
-- `DelegateTrader` to hand trading rights to the keeper, and back to the vault to stop.
-- Keeper market orders on SOL-PERP signed by the position authority only.
-- Native SOL withdrawal and USDC deposits (Ember + DepositFunds) as multisig proposals.
-- Live data: trader-state snapshots, mark price, hourly funding history, and the on-chain Trader account (position authority).
+---
 
-## Built during the hackathon
+### The problem
+Solana teams keep their treasury in SOL inside a Squads multisig, but pay salaries in dollars. When SOL halves, so does their runway, even though nobody spent anything. Today the options are to sell the SOL or hand it to a pooled protocol.
 
-All code was written during the hackathon, starting 4 Dec 2026:
-- a TypeScript library (Squads + Phoenix builders, hedge math, keeper rules, instruction decoder)
+### What Cairn does
+Cairn hedges the treasury where it already sits.
+
+- **The vault is the trader.** Phoenix accepts a program address as a trader, so the Squads vault PDA becomes a Phoenix trader in its own right. Registration doesn't need the vault to sign.
+- **One proposal turns it on.** It deposits SOL from the vault into the vault's own Phoenix account and gives the Cairn keeper *trading rights only* (`DelegateTrader`). Members approve it with their usual threshold.
+- **The keeper holds the hedge.** It keeps a short SOL perp the same size as the protected SOL, so the dollar value, and the runway, stays roughly flat.
+- **The keeper can't withdraw.** Phoenix doesn't let a position authority withdraw. Every withdrawal needs the multisig.
+
+### The app
+- **Runway as a date.** A price slider shows a crash, protected and unprotected, side by side. The last 7 days are replayed from Phoenix's hourly mark price and funding.
+- **The live position.** Short size, entry price, gain or loss, liquidation price, funding to shorts, Phoenix's risk state, a USDC debt meter and keeper status.
+- **Every action is a Squads proposal** members sign in their own wallets: protect, stop, withdraw, and a USDC top-up. Before anyone signs, Cairn decodes each instruction into plain words and flags anything that isn't a standard Cairn step, such as a withdrawal to another wallet.
+- **Keeper rule.** "Always protect", or "Protect when paid", which steps aside when funding to shorts falls below −10% a year and returns above −5%. Members change it by signing a message, checked against the multisig on-chain.
+
+### Running on mainnet
+A real 2-of-2 Squads multisig protects 0.1 SOL right now, and the keeper holds the matching 0.1 SOL short:
+- [Protect proposal executed](https://solscan.io/tx/61rUCawa6pH2hBQUSR57FuvfS6BBH9qNaUWFaCG6jqwu8tZau28ZHvE4u3mSb89SCjovrFrJyqrWYA9sVgsjidDy) (0.1 SOL deposited, keeper delegated)
+- [Keeper opens the short](https://solscan.io/tx/5MrLkN1AhA4JZbszFd7xNQQ3kMzBwfewdRisaLyyAYjDxZtnt3Ge34jdGC1o4BxjpZkXgd9bHWCLqddRMB2byGNi)
+- [Live treasury view](https://cairn-gamma-ten.vercel.app/app?multisig=9AgaeVEBBcrNo3RCtpRHbFaYVGFWmRRCkfPNjMRmZJvf)
+- **Withdraw test:** we had the live keeper key sign a 0.01 SOL withdrawal from the vault's Phoenix account to itself. Phoenix rejected it (`IncorrectAuthority`) and nothing landed.
+
+### An honest incident, and the fix
+When the keeper first went live on 7 Dec, it read the wrong field for its position size and saw zero every tick, so it shorted four times in five minutes. We stopped it, fixed the field, made it refuse to trade when the size is unreadable, and bought the extra back, for about $0.04 in fees. We then added an order guard: after each order the position must visibly move within 5 minutes, and orders are capped at 4 an hour. Otherwise trading halts until a person restarts the keeper.
+
+### How it uses Phoenix
+- Trader registration for an off-curve vault PDA
+- Native SOL collateral deposits, signed by the vault inside a Squads vault transaction
+- `DelegateTrader` to hand trading rights to the keeper, and back to the vault to stop
+- Keeper market orders on SOL-PERP, signed by the position authority only
+- Native SOL withdrawal and USDC deposits as multisig proposals
+- Live trader state, mark price, funding history and the on-chain trader account
+
+Each proposal fits in one transaction: protect 725 B, stop 773 B, withdraw 683 B, top-up 1009 B (limit 1232 B).
+
+### Built during the hackathon
+All of it was written from 4 Dec 2026:
+- a TypeScript library (Squads and Phoenix builders, hedge maths, keeper rules, instruction decoder, order guard)
 - the keeper service
 - the Next.js app
 - CLI scripts
-- 67 unit tests
+- 81 unit tests
 
-No prior codebase was reused.
+It runs on the public Solana mainnet RPC.
 
-## RPC / infrastructure
-
-[TODO: if a Helius or OrbitFlare key is used for the demo, name it here. Otherwise: "Public Solana mainnet RPC."]
-
-## Honest status
-
-[TODO: rewrite once the mainnet run is done. Until then, this is accurate:]
-Everything is built and checked against mainnet without moving funds: the vault-PDA registration simulates successfully, and every proposal fits in one transaction. The full protect → short → stop → withdraw cycle with real SOL is [TODO: "shown in the demo video with transaction links below" / "not yet run"]. Revoking the keeper by delegating back to the vault matches how undelegated Phoenix traders look on-chain, but [TODO: "was confirmed in tx …" / "is not yet confirmed"]. Not audited.
-
-Mainnet transactions:
-- Multisig created: https://solscan.io/tx/5H291cPk8PmLbj7ynVHSHhy39g8WVyZ7WWDac9PD58uK4EWGWPxkg9VfJhDuQFfGzgq1UndWdYhXnLTTnJKsoBFc
-- Vault registered on Phoenix: https://solscan.io/tx/41o1rxmFe9TwLhTxiWanTS1xMd7srHiR4T1hZK1XCPgM4YkYxjMG5mtbRsJpbEESPF4JTjzxhrKX4Dxktj1LxJkZ
-- Protect proposal created: https://solscan.io/tx/22i1hB8VZWJXg9dSoLMQsoec6ufw8STzUqRjaqRM2wEqUaqn3ENbH67JU9c59DqwdgdVhS7ZYTfxYi4jkFM4prvS
-- Protect proposal approved: https://solscan.io/tx/2jwtz8KcbgxX5GhvWCMXDkojSB8jQiEEvm44ssyobxrkgnAbCAGNnar7M1o7zuHXzhXoozN3LwcLqJex4AREypPW
-- Protect proposal executed (0.1 SOL deposited, keeper delegated): https://solscan.io/tx/61rUCawa6pH2hBQUSR57FuvfS6BBH9qNaUWFaCG6jqwu8tZau28ZHvE4u3mSb89SCjovrFrJyqrWYA9sVgsjidDy
-- Keeper opens the short: https://solscan.io/tx/5MrLkN1AhA4JZbszFd7xNQQ3kMzBwfewdRisaLyyAYjDxZtnt3Ge34jdGC1o4BxjpZkXgd9bHWCLqddRMB2byGNi
-- Keeper withdraw attempt rejected (7 Dec, mainnet): the live keeper key signed a WithdrawNativeSol of 0.01 SOL from the vault's Phoenix account to itself. Phoenix answered `IncorrectAuthority` ("Incorrect authority provided"), so the RPC refused it at preflight and no transaction landed. Rerun with `pnpm keeper:withdraw-attempt`.
+### Status and limits
+- **Done on mainnet:** protect and keep a matching short.
+- **Built but not yet run on mainnet:** stop and withdraw. Both are built, decoded and size-checked. Stopping delegates trading back to the vault, which matches how undelegated Phoenix traders look on-chain; the first real stop will confirm it.
+- **Not audited.**
+- **The keeper is one key run by Cairn.** Its order cap is enforced in code, not on-chain. An on-chain guard program is the next step.
 
 ---
 
+## Step 2: Links
+
+- **GitHub:** https://github.com/Sam-Rytech/cairn
+- **Live demo:** https://cairn-gamma-ten.vercel.app
+- **Demo video** (≤ 3 min): [paste after recording]
+- **Technical walkthrough** (≤ 5 min): [paste after recording]
+
+## Step 3: Team & contact
+
+Tick "Use my email". Solo, so no team members to invite.
+
+## Step 4: Bounty tracks
+
+Select none:
+- **Best use of the pm-AMM (Spark/PREDICT):** needs the pm-AMM built into the product, and Cairn doesn't use it.
+- **OrbitFlare and Helius:** free RPC offers with nothing to judge. Cairn runs on the public Solana RPC, so neither applies.
+
+---
+
+## All mainnet transactions
+
+- Multisig created: https://solscan.io/tx/5H291cPk8PmLbj7ynVHSHhy39g8WVyZ7WWDac9PD58uK4EWGWPxkg9VfJhDuQFfGzgq1UndWdYhXnLTTnJKsoBFc
+- Vault funded (0.11 SOL): https://solscan.io/tx/4cVLGcAPSMLqXpmjfi2LBcSDDWoP9v2zYr7EUoPcGeeqVEZzg8nj5bWY3R8yETXCgEWe4Xsc3hHdZVv7knBdP9Ai
+- Vault registered on Phoenix: https://solscan.io/tx/41o1rxmFe9TwLhTxiWanTS1xMd7srHiR4T1hZK1XCPgM4YkYxjMG5mtbRsJpbEESPF4JTjzxhrKX4Dxktj1LxJkZ
+- Protect proposal created: https://solscan.io/tx/22i1hB8VZWJXg9dSoLMQsoec6ufw8STzUqRjaqRM2wEqUaqn3ENbH67JU9c59DqwdgdVhS7ZYTfxYi4jkFM4prvS
+- Protect proposal approved: https://solscan.io/tx/2jwtz8KcbgxX5GhvWCMXDkojSB8jQiEEvm44ssyobxrkgnAbCAGNnar7M1o7zuHXzhXoozN3LwcLqJex4AREypPW
+- Protect proposal executed: https://solscan.io/tx/61rUCawa6pH2hBQUSR57FuvfS6BBH9qNaUWFaCG6jqwu8tZau28ZHvE4u3mSb89SCjovrFrJyqrWYA9sVgsjidDy
+- Keeper funded (0.006 SOL): https://solscan.io/tx/5PumQ9LSnzFAMz5hYtqCxgGu7RHCSyAHCRWbbgfqqoMFC1ZcbfNkvcBsfbPehNT1F8ha9yjZb2UsyJuptYdiquuT
+- Keeper opens the short: https://solscan.io/tx/5MrLkN1AhA4JZbszFd7xNQQ3kMzBwfewdRisaLyyAYjDxZtnt3Ge34jdGC1o4BxjpZkXgd9bHWCLqddRMB2byGNi
+- Buy-back after the 7 Dec incident (short back to 0.1 SOL): https://solscan.io/tx/2KbQLEBVBXKEHnB9wtseL39HuPDmCZM8155GXPzxKuUjDEh5pCrgMVwrzfLAZQ3MbvaKP5PhEyjvXDi5Q1A8EBgz
+- Keeper withdraw attempt (7 Dec): rejected by Phoenix with `IncorrectAuthority` at preflight, so no transaction landed. Rerun with `pnpm keeper:withdraw-attempt` (simulates; `--yes` sends).
+
 ## Check before you submit
 
-- [ ] Every `[TODO]` above is filled or deleted
-- [ ] GitHub repo is public and README renders; `keys/` and `.env` are NOT in it
-- [ ] Live URL opens in a private browser window and shows the example treasury
-- [ ] Live app has `KEEPER_PUBKEY`, `RPC_URL` and `KEEPER_URL` set, and the keeper's `/health` answers
-- [ ] Video plays without signing in, ≤ 3 min, shows a real mainnet transaction (gate G3)
-- [ ] Transaction links open on Solscan
+- [ ] Both video links filled in step 2, and both play in a private window without signing in
+- [ ] Demo video shows at least one mainnet transaction on Solscan
+- [ ] The live URL opens in a private window; `/app?multisig=9Agae…` shows the live position
+- [ ] The keeper's `/health` answers with `live: true` and `halted: null`
+- [ ] The GitHub README renders, and `keys/` and `.env` are not in the repo
+- [ ] Every Solscan link above opens
+- [ ] Press "Save Draft" after each step, then "Submit Project" on step 5

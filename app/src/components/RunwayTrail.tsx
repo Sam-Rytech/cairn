@@ -108,7 +108,10 @@ export function RunwayTrail({ vm, price, onPrice, share, onShare }: {
         </div>
       )}
 
-      <Outcomes vm={vm} share={choose ? share : vm.protectedShare} choose={choose} />
+      <details className="more">
+        <summary>Treasury value if SOL halves or doubles</summary>
+        <Outcomes vm={vm} share={choose ? share : vm.protectedShare} choose={choose} />
+      </details>
     </section>
   );
 }
@@ -130,7 +133,6 @@ function Outcomes({ vm, share, choose }: { vm: ViewModel; share: number; choose:
   const today = (row: (typeof rows)[number], i: number) => value(row, i, 1);
   return (
     <table className="outcomes">
-      <caption>Treasury value if SOL moves</caption>
       <thead><tr><th scope="col"></th>{cases.map(([l]) => <th key={l} scope="col">{l}</th>)}</tr></thead>
       <tbody>
         {rows.map((row, i) => (

@@ -169,7 +169,7 @@ a { color: inherit; }
 .link:disabled { opacity: 0.4; cursor: default; }
 
 /* Chart + panel */
-.split { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 20px; }
+.split { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 20px; align-items: start; }
 .chart { margin: 0; }
 .chart figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
 .chart-title { font-weight: 700; font-size: 1.125rem; }
@@ -330,3 +330,17 @@ a { color: inherit; }
 /* Stale data (Solana or Phoenix down) */
 .stale { padding: 14px 18px; border-left: 3px solid var(--ochre); background: var(--paper); color: var(--ink); border-radius: 0 14px 14px 0; }
 
+
+/* Secondary detail folds away; one quiet toggle per block. */
+.more { margin-top: 16px; }
+.more > summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: 0.875rem; font-weight: 600; }
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary::before { content: ""; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform 0.2s; }
+.more[open] > summary::before { transform: rotate(45deg); }
+.more > summary:hover { color: var(--indigo-600); }
+.more[open] > summary { margin-bottom: 12px; }
+.panel .more { padding-top: 14px; border-top: 1px solid var(--stone-line); }
+.panel .rule-more { margin-top: 10px; padding-top: 0; border-top: 0; }
+.rule-more .rule { margin-top: 0; padding-top: 0; border-top: 0; }
+.setup-more { margin-top: 0; }
+.setup-more > summary { color: var(--ink); font-size: 0.9375rem; }

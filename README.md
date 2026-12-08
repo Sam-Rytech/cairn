@@ -4,6 +4,8 @@
 
 Solana Foundation hackathon · Perps and Prediction Markets track · Solana mainnet
 
+**Live:** https://cairn-gamma-ten.vercel.app ([example treasury](https://cairn-gamma-ten.vercel.app/app?multisig=9AgaeVEBBcrNo3RCtpRHbFaYVGFWmRRCkfPNjMRmZJvf), a real 2-of-2 multisig protecting 0.1 SOL with a live 0.1 SOL short) · **Keeper:** https://cairn-keeper.onrender.com/health
+
 ---
 
 ## The problem
@@ -29,6 +31,8 @@ Cairn keeper key ── place/cancel orders only ──────────�
 
 ## What's in the app
 
+The landing page is at `/`. The treasury dashboard is at `/app`, and it loads the wallet adapter only on that route. `/legal/terms`, `/legal/privacy` and `/legal/cookies` say what is logged and where. Cairn sets no cookies. `GET /api/market` serves the SOL mark price and funding, cached at the edge for 30 s.
+
 - **Runway as a trail.** Months of runway protected vs unprotected, with a price slider to stress-test a fall in SOL.
 - **Last 7 days, replayed.** The same SOL held protected vs not, from Phoenix's hourly mark price and funding.
 - **Live position.** Short size, entry price, short P&L and funding APR. Also a liquidation estimate, Phoenix's risk state, and a **USDC debt meter** (Cairn alerts at 35%; Phoenix starts selling SOL collateral at 50%).
@@ -47,28 +51,37 @@ Everything in this repository was written during the hackathon, starting 4 Dec 2
 | App | `app/` | Next.js. Reads live data, builds unsigned transactions for the member's wallet and relays signed ones. Never holds a member key |
 | Scripts | `scripts/` | Create the multisig, register the vault, propose/approve/execute from the CLI, and offline probes for transaction sizes and Phoenix account layouts |
 
-Tests: `pnpm test`, 67 unit tests. They cover hedge math, keeper rules (including step-aside hysteresis and stand-down), instruction decoding against the real Phoenix account layouts, rule-signature checks and error handling.
+Tests: `pnpm test`, 81 unit tests. They cover hedge math, keeper rules (including step-aside hysteresis and stand-down), the keeper order guard, instruction decoding against the real Phoenix account layouts, rule-signature checks and error handling.
 
 ## Status: proven vs not yet
 
-Proven against mainnet, with no funds moved:
+Done on mainnet with real funds (links in [SUBMISSION.md](SUBMISSION.md)):
 
-- Phoenix accepts a Squads vault PDA as trader authority. The full registration transaction simulates successfully, and the vault doesn't sign.
-- Deposit + delegate fits in one Squads proposal (725 B of 1232 B). Stop (773 B), withdraw (683 B) and USDC top-up (1009 B) each fit too.
-- Keeper orders are signed by the keeper only. The vault never signs them.
-- The on-chain trader decoder matches real Phoenix traders, both the account address derivation and the position authority (`pnpm probe:trader`).
-- The app reads real multisigs, balances, prices and funding live.
+- A 2-of-2 Squads multisig was created, its vault registered as a Phoenix trader, and a protect proposal approved and executed: 0.1 SOL was deposited and the keeper was delegated.
+- The live keeper opened and holds a 0.1 SOL short. Phoenix shows the keeper as position authority.
+- **The keeper can't withdraw.** A 0.01 SOL withdrawal signed by the live keeper key was rejected by Phoenix (`IncorrectAuthority`). Rerun it with `pnpm keeper:withdraw-attempt`, which only simulates unless you pass `--yes`.
+- Position sign convention: a short is negative lots (−10 lots = 0.1 SOL).
+
+Proven against mainnet without moving funds:
+
+- Every proposal fits in one transaction: protect 725 B, stop 773 B, withdraw 683 B, USDC top-up 1009 B (the limit is 1232 B).
+- The on-chain trader decoder matches real Phoenix traders (`pnpm probe:trader`).
 
 Not yet proven:
 
-- A real signed protect → short → unwind cycle on mainnet. This needs about 0.15 SOL, and is the hackathon's G1/G2 gate.
-- That `DelegateTrader` back to the vault revokes the keeper. Phoenix has no separate revoke instruction. Undelegated traders on mainnet have position authority equal to their owner, which suggests it works, but the first real unwind will tell. If Phoenix refuses, the whole stop proposal fails and nothing changes.
-- The sign convention of Phoenix's position size, the real maintenance-margin rate (a 2% placeholder is used for the liquidation estimate), and the exact USDC-debt formula Phoenix uses.
+- **Stop and withdraw on mainnet.** Both are built, decoded and size-checked but haven't been run. Phoenix has no separate revoke, so stopping delegates trading back to the vault. Undelegated traders on mainnet look exactly like that, but the first real stop will confirm it. If Phoenix refuses, the whole stop proposal fails and nothing changes.
+- Phoenix's real maintenance-margin rate (the liquidation estimate uses a 2% placeholder) and its exact USDC-debt formula.
+
+### Incident: 7 Dec 2026
+
+When the keeper first went live, it read the wrong field for its position size. It saw zero on every tick and shorted four times in five minutes. We stopped it, fixed the field, made it refuse to trade when the size can't be read, and bought the extra back (`2KbQLEBV…`). It cost about $0.04 in fees.
+
+The keeper now has an order guard. After every order the position must visibly move within 5 minutes, and orders are capped at 4 an hour. If either check fails, the keeper halts trading until a person restarts it. `/health` reports `halted`.
 
 ## Disclosures
 
 - **Not audited. Real money on mainnet.** Phoenix has no public devnet, so everything runs on mainnet. Use small amounts.
-- **The keeper is one key run by whoever deploys Cairn.** It can't withdraw, but if compromised it could place bad trades with the vault's collateral until members take rights back (one proposal). Order size is capped in code to the protected SOL; the cap is not enforced on-chain. An on-chain guard program was planned as a stretch goal and isn't built.
+- **The keeper is one key run by whoever deploys Cairn.** It can't withdraw, but if compromised it could place bad trades with the vault's collateral until members take rights back (one proposal). In code, order size is capped to the protected SOL and orders to 4 an hour; neither cap is enforced on-chain. An on-chain guard program was planned as a stretch goal and isn't built.
 - **A hedge isn't free.** Funding can cost the short money, trading has fees and slippage, and if the short loses, its losses become USDC debt. If that debt passes half the SOL collateral's value, Phoenix sells SOL. Cairn alerts at 35% and offers a USDC top-up proposal, but members have to act.
 - **Rule changes need one member, not the threshold.** The rule only decides whether the short stays open while funding is expensive; it can't move funds. Every change is logged with the signer.
 - **The app server builds transactions but never signs for members.** Members review the decoded summary, or check the proposal in the Squads app, before signing.
@@ -79,7 +92,7 @@ Requirements: Node 22, pnpm 11.
 
 ```bash
 pnpm install
-cp .env.example .env          # set RPC_URL (Helius or similar), keys, MULTISIG_PDA
+cp .env.example .env          # set RPC_URL (the public mainnet RPC works), keys, MULTISIG_PDA
 pnpm keys:new                 # local member + keeper keypairs in keys/ (git-ignored)
 pnpm test                     # unit tests
 pnpm --filter @cairn/app dev  # app on http://localhost:3000

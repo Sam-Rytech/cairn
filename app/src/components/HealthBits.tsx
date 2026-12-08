@@ -142,8 +142,9 @@ export function KeeperHealth({ vault, multisig, members }: { vault: string | nul
         {!other && h.alerts && h.alerts.length > 0 && <ul className="plain">{h.alerts.map((t) => <li key={t} className="risky">{t}</li>)}</ul>}
 
         {!other && (
+          <details className="more rule-more" open={ruleStatus.kind !== "idle" || undefined}>
+          <summary>Rule: {RULE_LABEL[rule]}</summary>
           <fieldset className="rule" disabled={ruleStatus.kind === "busy"}>
-            <legend>Keeper rule</legend>
             <div className="rule-options" role="radiogroup" aria-label="Keeper rule">
               {(["always", "whenPaid"] as Rule[]).map((r) => (
                 <button key={r} type="button" role="radio" aria-checked={rule === r}
@@ -165,6 +166,7 @@ export function KeeperHealth({ vault, multisig, members }: { vault: string | nul
             </p>
             {ruleStatus.kind !== "idle" && <p className={`flow-status ${ruleStatus.kind === "busy" ? "" : ruleStatus.kind}`} role="status">{ruleStatus.text}</p>}
           </fieldset>
+          </details>
         )}
       </div>
     </div>

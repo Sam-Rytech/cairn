@@ -4,6 +4,7 @@ import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import { Transaction } from "@solana/web3.js";
 import { useCallback, useEffect, useState } from "react";
 import { shortAddr, type Snapshot } from "@/lib/model";
+import { usdcDebtRatio } from "@cairn/lib/hedge";
 
 const fromB64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const toB64 = (b: Uint8Array) => { let s = ""; for (const x of b) s += String.fromCharCode(x); return btoa(s); };
@@ -50,6 +51,9 @@ export function ProtectSteps({ snap, onChanged }: { snap: Snapshot; onChanged: (
   // Unknown authority (chain read failed): assume the keeper still trades if SOL is deposited.
   const keeperHasRights = h?.tradingAuthority ? h.tradingAuthority !== snap.vault?.address : deposited;
   const debtUsd = Math.max(0, -(h?.quoteCollateralUsd ?? 0));
+  const debtRatio = h ? usdcDebtRatio(h.quoteCollateralUsd, h.protectedSol, snap.market.markPrice) : 0;
+  // Cents of debt from funding are normal; offer the top-up once it matters.
+  const showTopUp = registered && debtUsd > 0.01 && (debtUsd >= 1 || !Number.isFinite(debtRatio) || debtRatio >= 0.1);
 
   const loadProposals = useCallback(async () => {
     if (!ms) return setProposals([]);
@@ -115,6 +119,7 @@ export function ProtectSteps({ snap, onChanged }: { snap: Snapshot; onChanged: (
       body: "A short SOL perp the same size as the deposit. From then on, a falling SOL price no longer shortens your runway." },
   ];
   const busy = status.kind === "busy";
+  const allDone = !!ms && steps.every((st) => st.done);
 
   // Unwind: shown once anything is at stake on Phoenix.
   const showUnwind = registered && (deposited || shorted || keeperHasRights);
@@ -161,24 +166,33 @@ export function ProtectSteps({ snap, onChanged }: { snap: Snapshot; onChanged: (
     return null;
   };
 
+  const setupList = (
+    <ol>
+      {steps.map((s, i) => (
+        <li key={s.title} className={s.done ? "step done" : i === next && ms ? "step current" : "step"}>
+          <span className="step-num" aria-hidden>{i + 1}</span>
+          <div>
+            <h3>{s.title}{s.done && <span className="done-tag">Done</span>}</h3>
+            <p>{s.body}</p>
+            {actionFor(i)}
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+
   return (
     <section className="steps" aria-labelledby="steps-title">
-      <h2 id="steps-title">Protect a treasury</h2>
+      <h2 id="steps-title">{allDone ? "Manage protection" : "Protect a treasury"}</h2>
       {!ms && <p className="muted">Paste your multisig address above to see where your treasury is in these steps.</p>}
-      <ol>
-        {steps.map((s, i) => (
-          <li key={s.title} className={s.done ? "step done" : i === next && ms ? "step current" : "step"}>
-            <span className="step-num" aria-hidden>{i + 1}</span>
-            <div>
-              <h3>{s.title}{s.done && <span className="done-tag">Done</span>}</h3>
-              <p>{s.body}</p>
-              {actionFor(i)}
-            </div>
-          </li>
-        ))}
-      </ol>
+      {allDone ? (
+        <details className="more setup-more">
+          <summary>Protection is on. All {steps.length} setup steps done</summary>
+          {setupList}
+        </details>
+      ) : setupList}
 
-      {registered && debtUsd > 0.01 && (
+      {showTopUp && (
         <div className="unwind topup">
           <h3 className="unwind-title">Pay down USDC debt</h3>
           <p className="muted small">
