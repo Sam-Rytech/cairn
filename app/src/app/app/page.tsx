@@ -93,7 +93,7 @@ export default function TreasuryPage() {
             <section className="summary" aria-label="Treasury summary">
               <div className="summary-lead">
                 <p className="eyebrow">{vm.example ? "Example treasury" : `Vault ${shortAddr(snap.vault!.address)}`}</p>
-                <p className="summary-runway"><span>{runway == null || !Number.isFinite(runway) ? "∞" : runway > 0 && runway < 0.1 ? "<0.1" : runway.toFixed(1)}</span> months of runway</p>
+                <p className="summary-runway"><span>{runway == null || !Number.isFinite(runway) ? "∞" : runway > 0 && runway < 0.1 ? <><span className="runway-lt">&lt;</span>0.1</> : runway.toFixed(1)}</span> months of runway</p>
                 <p className="summary-note">
                   {vm.example
                     ? <>{fmtSol(vm.totalSol)}, protected 7 days ago at {fmtUsd(vm.entry)}. Prices and funding are live from Phoenix.</>
