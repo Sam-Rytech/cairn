@@ -10,3 +10,7 @@ keeper/rule.json
 node_modules/
 .next/
 app/.next/
+# Video workspaces and renders are local only.
+videos/
+demo-video/
+walk-video/
