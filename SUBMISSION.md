@@ -72,8 +72,8 @@ It runs on the public Solana mainnet RPC.
 - **Live on mainnet:** a real 2-of-2 multisig is protected, and the keeper holds the matching short.
 - **Custody never moves.** Phoenix itself stops the keeper from withdrawing (tested with the live key), and every withdrawal needs the members' signatures.
 - **Guard rails on the keeper:** order size capped to the protected SOL, at most 4 orders an hour, and an automatic halt if an order doesn't show up on Phoenix.
-- **Stop and withdraw** are built, decoded in plain words and fit in one transaction each, ready for the first team that turns protection off.
-- **Next:** an on-chain guard program so Solana itself enforces the keeper's limits, then an audit before larger treasuries.
+- **Stop and withdraw** are built, decoded and fit in one transaction each.
+- **Next:** an on-chain guard program for the keeper's limits, then an audit before larger treasuries.
 
 ---
 
